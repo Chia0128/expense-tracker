@@ -475,6 +475,12 @@
       cursor: pointer;
     }
 
+    .btn-group-inline {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
     /* 帳戶卡片 */
     .bank-card {
       display: flex;
@@ -568,6 +574,10 @@
       font-size: 13.5px;
       gap: 8px;
     }
+    .manage-item.editing-item {
+      background: #eef1ff;
+      border: 1.5px solid var(--primary);
+    }
     .inline-form {
       display: flex;
       flex-direction: column;
@@ -576,17 +586,41 @@
       padding: 12px;
       border-radius: 12px;
       margin-top: 10px;
+      border: 1.5px solid transparent;
+    }
+    .inline-form.editing-form {
+      background: #f5f7ff;
+      border-color: var(--primary);
     }
     .row-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
+    .form-btn-row {
+      display: flex;
+      gap: 8px;
+    }
     .btn-secondary {
+      flex: 1;
       padding: 10px 14px;
       border: 1.5px solid var(--primary);
       background: #fff;
       color: var(--primary);
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-secondary.save-mode {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-cancel {
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--muted);
       border-radius: 10px;
       font-size: 14px;
       font-weight: 700;
@@ -690,8 +724,8 @@
 
         <div class="budget-box">
           <div class="budget-header">
-            <span>本月預算：<strong id="budgetLimitText">$15,000</strong></span>
-            <button class="budget-edit-btn" onclick="promptEditBudget()">設定預算</button>
+            <span><span id="budgetMonthTitle">12月</span>預算：<strong id="budgetLimitText">$15,000</strong></span>
+            <button class="budget-edit-btn" onclick="promptEditBudget()">設定當月預算</button>
           </div>
           <div class="progress-track">
             <div id="budgetBarFill" class="progress-fill" style="width: 0%;"></div>
@@ -860,12 +894,12 @@
         </div>
       </div>
 
-      <!-- 2. 扣款方式 / 信用卡管理 -->
+      <!-- 2. 扣款方式 / 信用卡管理（支援新增、修改、刪除） -->
       <div class="section-card">
         <div class="section-title"><span>💳 扣款方式 / 信用卡管理</span></div>
         <div id="manageMethodList"></div>
-        <div class="inline-form">
-          <div style="font-size:13px; font-weight:700;">＋ 新增支付方式或信用卡</div>
+        <div id="methodFormBox" class="inline-form">
+          <div id="methodFormTitle" style="font-size:13px; font-weight:700;">＋ 新增支付方式或信用卡</div>
           <div class="row-2">
             <input type="text" id="newMethodName" placeholder="名稱 (如：中信英雄聯盟)" />
             <select id="newMethodType" onchange="toggleCreditFields()">
@@ -890,15 +924,19 @@
           <div id="rulePreviewHint" style="font-size:12px; color:var(--primary-dark);">
             範例：12/20 刷卡 → 1/5 繳費；12/21 刷卡 → 2/5 繳費
           </div>
-          <button class="btn-secondary" onclick="addPaymentMethod()">新增此扣款方式</button>
+          <div class="form-btn-row">
+            <button id="methodSubmitBtn" class="btn-secondary" onclick="savePaymentMethod()">新增此扣款方式</button>
+            <button id="methodCancelBtn" class="btn-cancel" style="display:none;" onclick="cancelEditMethod()">取消</button>
+          </div>
         </div>
       </div>
 
-      <!-- 3. 常用快記管理 -->
+      <!-- 3. 常用快記管理（支援新增、修改、刪除） -->
       <div class="section-card">
         <div class="section-title"><span>⚡ 常用快記按鈕管理</span></div>
         <div id="managePresetList"></div>
-        <div class="inline-form">
+        <div id="presetFormBox" class="inline-form">
+          <div id="presetFormTitle" style="font-size:13px; font-weight:700;">＋ 新增常用快記按鈕</div>
           <div class="row-2">
             <input type="text" id="newPresetName" placeholder="名稱 (如：無糖豆漿)" />
             <input type="number" id="newPresetAmount" inputmode="numeric" placeholder="金額 ($)" />
@@ -907,20 +945,27 @@
             <select id="newPresetCat"></select>
             <select id="newPresetMethod"></select>
           </div>
-          <button class="btn-secondary" onclick="addPreset()">新增快記按鈕</button>
+          <div class="form-btn-row">
+            <button id="presetSubmitBtn" class="btn-secondary" onclick="savePreset()">新增快記按鈕</button>
+            <button id="presetCancelBtn" class="btn-cancel" style="display:none;" onclick="cancelEditPreset()">取消</button>
+          </div>
         </div>
       </div>
 
-      <!-- 4. 分類管理 -->
+      <!-- 4. 分類管理（支援新增、修改、刪除） -->
       <div class="section-card">
         <div class="section-title"><span>🏷️ 消費分類管理</span></div>
         <div id="manageCatList"></div>
-        <div class="inline-form">
+        <div id="catFormBox" class="inline-form">
+          <div id="catFormTitle" style="font-size:13px; font-weight:700;">＋ 新增消費分類</div>
           <div class="row-2">
             <input type="text" id="newCatIcon" placeholder="圖示 Emoji (如：☕)" maxlength="4" />
             <input type="text" id="newCatName" placeholder="分類名稱 (如：咖啡)" />
           </div>
-          <button class="btn-secondary" onclick="addCategory()">新增分類</button>
+          <div class="form-btn-row">
+            <button id="catSubmitBtn" class="btn-secondary" onclick="saveCategory()">新增分類</button>
+            <button id="catCancelBtn" class="btn-cancel" style="display:none;" onclick="cancelEditCategory()">取消</button>
+          </div>
         </div>
       </div>
 
@@ -962,7 +1007,8 @@
     const STORAGE_KEY = 'offline_expense_app_v2';
 
     const defaultState = {
-      budget: 15000,
+      defaultBudget: 15000,
+      budgets: {},
       bankAccounts: [
         { id: 'ba_cash', name: '現金錢包', balance: 2000 },
         { id: 'ba_ctbc', name: '中信帳戶', balance: 15000 },
@@ -999,6 +1045,11 @@
     let selectedCatId = state.categories[0]?.id || '';
     let selectedMethodId = state.paymentMethods[0]?.id || '';
 
+    // 管理頁面編輯狀態
+    let editingMethodId = null;
+    let editingPresetId = null;
+    let editingCatId = null;
+
     const now = new Date();
     let viewYear = now.getFullYear();
     let viewMonth = now.getMonth() + 1;
@@ -1008,7 +1059,12 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return JSON.parse(JSON.stringify(defaultState));
         const parsed = JSON.parse(raw);
-        return { ...JSON.parse(JSON.stringify(defaultState)), ...parsed };
+        const merged = { ...JSON.parse(JSON.stringify(defaultState)), ...parsed };
+        if (!merged.budgets || typeof merged.budgets !== 'object') merged.budgets = {};
+        if (parsed.budget !== undefined && parsed.defaultBudget === undefined) {
+          merged.defaultBudget = Number(parsed.budget) || 15000;
+        }
+        return merged;
       } catch (e) {
         return JSON.parse(JSON.stringify(defaultState));
       }
@@ -1029,6 +1085,18 @@
     function getTodayStr() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getMonthKey(y, m) {
+      return `${y}-${String(m).padStart(2, '0')}`;
+    }
+
+    function getMonthBudget(y, m) {
+      const key = getMonthKey(y, m);
+      if (state.budgets && state.budgets[key] !== undefined) {
+        return Number(state.budgets[key]);
+      }
+      return Number(state.defaultBudget ?? 15000);
     }
 
     function daysInMonth(year, month) {
@@ -1101,7 +1169,7 @@
       return state.transactions.filter(t => t.date.startsWith(prefix));
     }
 
-    // ==================== 分頁 1：記帳 ====================
+    // ==================== 分頁 1：記帳與當月獨立預算 ====================
     function renderSummaryAndBudget() {
       const monthTxs = getMonthTransactions(viewYear, viewMonth);
       const monthSum = monthTxs.reduce((acc, t) => acc + Number(t.amount), 0);
@@ -1114,7 +1182,8 @@
       document.getElementById('monthTotalDisplay').textContent = `$${monthSum.toLocaleString()}`;
       document.getElementById('todayTotalDisplay').textContent = `$${todaySum.toLocaleString()}`;
 
-      const budget = Number(state.budget) || 0;
+      const budget = getMonthBudget(viewYear, viewMonth);
+      document.getElementById('budgetMonthTitle').textContent = `${viewMonth}月`;
       document.getElementById('budgetLimitText').textContent = `$${budget.toLocaleString()}`;
 
       const pct = budget > 0 ? Math.min(100, (monthSum / budget) * 100) : 0;
@@ -1141,12 +1210,14 @@
     }
 
     function promptEditBudget() {
-      const val = prompt('請輸入每月預算上限（元）：', state.budget);
-      if (val !== null && !isNaN(Number(val)) && Number(val) >= 0) {
-        state.budget = Math.round(Number(val));
+      const currentVal = getMonthBudget(viewYear, viewMonth);
+      const val = prompt(`請輸入【${viewYear}年${viewMonth}月】的預算上限（元）：`, currentVal);
+      if (val !== null && val.trim() !== '' && !isNaN(Number(val)) && Number(val) >= 0) {
+        const key = getMonthKey(viewYear, viewMonth);
+        state.budgets[key] = Math.round(Number(val));
         saveState();
         renderAll();
-        showToast('已更新每月預算');
+        showToast(`已設定 ${viewYear}年${viewMonth}月 預算為 $${state.budgets[key].toLocaleString()}`);
       }
     }
 
@@ -1164,7 +1235,6 @@
       `).join('');
     }
 
-    // 需求 4：一鍵快記改為「帶入新增支出欄位」，讓使用者可即時修改付款方式或金額
     function fillPresetToForm(presetId) {
       const p = state.presets.find(x => x.id === presetId);
       if (!p) return;
@@ -1270,7 +1340,6 @@
       const bank = method ? getBankById(method.linkedAccountId) : null;
       const billing = calcBillingDates(dateStr, method);
 
-      // 若為即時扣款（現金 / 簽帳卡），直接扣除連結帳戶餘額
       if (method && method.type === 'debit' && bank) {
         bank.balance -= roundedAmt;
       }
@@ -1312,7 +1381,6 @@
         : '確定刪除這筆信用卡消費紀錄？';
       if (!confirm(msg)) return;
 
-      // 刪除即時扣款紀錄時，自動把錢加回原扣款帳戶
       if (tx.methodType === 'debit' && tx.linkedAccountId) {
         const bank = getBankById(tx.linkedAccountId);
         if (bank) bank.balance += Number(tx.amount);
@@ -1324,7 +1392,6 @@
       showToast('已刪除紀錄');
     }
 
-    // 需求 1：每天獨立一個卡片框，新日期往上疊
     function renderDailyTransactions() {
       const list = getMonthTransactions(viewYear, viewMonth);
       document.getElementById('txCountLabel').textContent = `${list.length} 筆`;
@@ -1335,14 +1402,12 @@
         return;
       }
 
-      // 依日期分組
       const grouped = {};
       list.forEach(t => {
         if (!grouped[t.date]) grouped[t.date] = [];
         grouped[t.date].push(t);
       });
 
-      // 日期由新到舊排序（12/2 疊在 12/1 上面）
       const sortedDates = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
 
       container.innerHTML = sortedDates.map(dateStr => {
@@ -1400,7 +1465,6 @@
       const totalAssets = state.bankAccounts.reduce((s, b) => s + Number(b.balance), 0);
       document.getElementById('totalAssetDisplay').textContent = `$${totalAssets.toLocaleString()}`;
 
-      // 帳戶餘額卡片列表
       document.getElementById('bankAccountOverviewList').innerHTML = state.bankAccounts.map(b => {
         const linkedNames = state.paymentMethods
           .filter(m => m.linkedAccountId === b.id)
@@ -1421,7 +1485,6 @@
         `;
       }).join('');
 
-      // 轉帳下拉選單（保留目前選擇）
       const fromSel = document.getElementById('transferFromSelect');
       const toSel = document.getElementById('transferToSelect');
       const prevFrom = fromSel.value;
@@ -1541,7 +1604,6 @@
       const todayStr = getTodayStr();
       const billMap = {};
 
-      // 依「連結帳戶 + 繳費日」或「卡片 + 繳費日」彙整帳單
       state.transactions.forEach(t => {
         if (!t.dueDateStr) return;
         const key = `${t.methodName}__${t.dueDateStr}`;
@@ -1742,8 +1804,13 @@
       }).join('');
     }
 
-    // ==================== 分頁 4：管理與備份 ====================
+    // ==================== 分頁 4：管理（支援新增、修改、刪除） ====================
     function renderManagePage() {
+      // 保留目前下拉選單值（避免編輯時重繪被重置）
+      const prevMethodBank = document.getElementById('newMethodLinkedBank').value;
+      const prevPresetCat = document.getElementById('newPresetCat').value;
+      const prevPresetMethod = document.getElementById('newPresetMethod').value;
+
       // 1. 資金帳戶管理
       document.getElementById('manageBankList').innerHTML = state.bankAccounts.map(b => `
         <div class="manage-item">
@@ -1751,7 +1818,7 @@
             <div style="font-weight:700;">${escapeHtml(b.name)}</div>
             <div style="font-size:12px; color:var(--muted);">目前餘額：$${Number(b.balance).toLocaleString()}</div>
           </div>
-          <div style="display:flex; gap:6px;">
+          <div class="btn-group-inline">
             <button class="mini-btn" onclick="editAccountBalance('${b.id}')">改餘額</button>
             <button class="del-btn" onclick="deleteBankAccount('${b.id}')">刪</button>
           </div>
@@ -1765,27 +1832,42 @@
         const info = m.type === 'credit'
           ? `信用卡｜扣 ${bankName}｜${m.statementDay}日結 / ${m.dueDay}日繳`
           : `即時扣款｜扣 ${bankName}`;
+        const isEditing = m.id === editingMethodId;
         return `
-          <div class="manage-item">
-            <div>
+          <div class="manage-item ${isEditing ? 'editing-item' : ''}">
+            <div style="min-width:0;">
               <div style="font-weight:700;">${escapeHtml(m.name)}</div>
               <div style="font-size:12px; color:var(--muted);">${escapeHtml(info)}</div>
             </div>
-            <button class="del-btn" onclick="deletePaymentMethod('${m.id}')">刪除</button>
+            <div class="btn-group-inline">
+              <button class="mini-btn" onclick="startEditMethod('${m.id}')">編輯</button>
+              <button class="del-btn" onclick="deletePaymentMethod('${m.id}')">刪除</button>
+            </div>
           </div>
         `;
       }).join('');
 
       document.getElementById('newMethodLinkedBank').innerHTML = state.bankAccounts
         .map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
+      if (state.bankAccounts.some(b => b.id === prevMethodBank)) {
+        document.getElementById('newMethodLinkedBank').value = prevMethodBank;
+      }
 
       // 3. 快記清單
       document.getElementById('managePresetList').innerHTML = state.presets.map(p => {
         const m = state.paymentMethods.find(x => x.id === p.methodId);
+        const c = state.categories.find(x => x.id === p.categoryId);
+        const isEditing = p.id === editingPresetId;
         return `
-          <div class="manage-item">
-            <span><strong>${escapeHtml(p.name)}</strong> · $${p.amount} <span style="color:var(--muted); font-size:12px;">(預設：${m ? escapeHtml(m.name) : ''})</span></span>
-            <button class="del-btn" onclick="deletePreset('${p.id}')">刪除</button>
+          <div class="manage-item ${isEditing ? 'editing-item' : ''}">
+            <div style="min-width:0;">
+              <div style="font-weight:700;">${escapeHtml(p.name)} · $${Number(p.amount).toLocaleString()}</div>
+              <div style="font-size:12px; color:var(--muted);">${c ? c.icon + ' ' + escapeHtml(c.name) : ''}｜預設：${m ? escapeHtml(m.name) : '無'}</div>
+            </div>
+            <div class="btn-group-inline">
+              <button class="mini-btn" onclick="startEditPreset('${p.id}')">編輯</button>
+              <button class="del-btn" onclick="deletePreset('${p.id}')">刪除</button>
+            </div>
           </div>
         `;
       }).join('');
@@ -1794,14 +1876,26 @@
         .map(c => `<option value="${c.id}">${c.icon} ${escapeHtml(c.name)}</option>`).join('');
       document.getElementById('newPresetMethod').innerHTML = state.paymentMethods
         .map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
+      if (state.categories.some(c => c.id === prevPresetCat)) {
+        document.getElementById('newPresetCat').value = prevPresetCat;
+      }
+      if (state.paymentMethods.some(m => m.id === prevPresetMethod)) {
+        document.getElementById('newPresetMethod').value = prevPresetMethod;
+      }
 
       // 4. 分類清單
-      document.getElementById('manageCatList').innerHTML = state.categories.map(c => `
-        <div class="manage-item">
-          <span>${c.icon} <strong>${escapeHtml(c.name)}</strong></span>
-          <button class="del-btn" onclick="deleteCategory('${c.id}')">刪除</button>
-        </div>
-      `).join('');
+      document.getElementById('manageCatList').innerHTML = state.categories.map(c => {
+        const isEditing = c.id === editingCatId;
+        return `
+          <div class="manage-item ${isEditing ? 'editing-item' : ''}">
+            <span>${c.icon} <strong>${escapeHtml(c.name)}</strong></span>
+            <div class="btn-group-inline">
+              <button class="mini-btn" onclick="startEditCategory('${c.id}')">編輯</button>
+              <button class="del-btn" onclick="deleteCategory('${c.id}')">刪除</button>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function addBankAccount() {
@@ -1829,6 +1923,7 @@
       showToast('已刪除帳戶');
     }
 
+    // ---- 扣款方式 / 信用卡：編輯、儲存、取消、刪除 ----
     function toggleCreditFields() {
       const isCredit = document.getElementById('newMethodType').value === 'credit';
       document.getElementById('creditDateFields').style.display = isCredit ? 'grid' : 'none';
@@ -1847,7 +1942,51 @@
         `範例：12/${s} 刷卡 → ${dueM1}/${d} 繳費；${nextMonth}/${nextDay} 刷卡 → ${dueM2}/${d} 繳費`;
     }
 
-    function addPaymentMethod() {
+    function startEditMethod(id) {
+      const m = state.paymentMethods.find(x => x.id === id);
+      if (!m) return;
+      editingMethodId = id;
+
+      document.getElementById('newMethodName').value = m.name;
+      document.getElementById('newMethodType').value = m.type;
+      if (state.bankAccounts.some(b => b.id === m.linkedAccountId)) {
+        document.getElementById('newMethodLinkedBank').value = m.linkedAccountId;
+      }
+      document.getElementById('newMethodCloseDay').value = m.statementDay || 20;
+      document.getElementById('newMethodDueDay').value = m.dueDay || 5;
+      toggleCreditFields();
+      updateRuleHint();
+
+      document.getElementById('methodFormBox').classList.add('editing-form');
+      document.getElementById('methodFormTitle').textContent = `✏️ 編輯扣款方式：${m.name}`;
+      const btn = document.getElementById('methodSubmitBtn');
+      btn.textContent = '儲存修改';
+      btn.classList.add('save-mode');
+      document.getElementById('methodCancelBtn').style.display = 'inline-block';
+
+      renderManagePage();
+      document.getElementById('methodFormBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function cancelEditMethod() {
+      editingMethodId = null;
+      document.getElementById('newMethodName').value = '';
+      document.getElementById('newMethodType').value = 'credit';
+      document.getElementById('newMethodCloseDay').value = 20;
+      document.getElementById('newMethodDueDay').value = 5;
+      toggleCreditFields();
+      updateRuleHint();
+
+      document.getElementById('methodFormBox').classList.remove('editing-form');
+      document.getElementById('methodFormTitle').textContent = '＋ 新增支付方式或信用卡';
+      const btn = document.getElementById('methodSubmitBtn');
+      btn.textContent = '新增此扣款方式';
+      btn.classList.remove('save-mode');
+      document.getElementById('methodCancelBtn').style.display = 'none';
+      renderManagePage();
+    }
+
+    function savePaymentMethod() {
       const name = document.getElementById('newMethodName').value.trim();
       const type = document.getElementById('newMethodType').value;
       const linkedAccountId = document.getElementById('newMethodLinkedBank').value;
@@ -1859,76 +1998,207 @@
         dueDay = Math.min(31, Math.max(1, Number(document.getElementById('newMethodDueDay').value) || 5));
       }
 
-      state.paymentMethods.push({
-        id: 'pm_' + Date.now(),
-        name,
-        type,
-        linkedAccountId,
-        statementDay,
-        dueDay
-      });
-
-      document.getElementById('newMethodName').value = '';
-      saveState();
-      renderAll();
-      showToast(`已新增「${name}」`);
+      if (editingMethodId) {
+        const target = state.paymentMethods.find(m => m.id === editingMethodId);
+        if (target) {
+          target.name = name;
+          target.type = type;
+          target.linkedAccountId = linkedAccountId;
+          target.statementDay = statementDay;
+          target.dueDay = dueDay;
+          // 同步更新歷史明細的卡片名稱顯示
+          state.transactions.forEach(t => {
+            if (t.methodId === editingMethodId) {
+              t.methodName = name;
+            }
+          });
+        }
+        cancelEditMethod();
+        saveState();
+        renderAll();
+        showToast(`已更新「${name}」`);
+      } else {
+        state.paymentMethods.push({
+          id: 'pm_' + Date.now(),
+          name,
+          type,
+          linkedAccountId,
+          statementDay,
+          dueDay
+        });
+        document.getElementById('newMethodName').value = '';
+        saveState();
+        renderAll();
+        showToast(`已新增「${name}」`);
+      }
     }
 
     function deletePaymentMethod(id) {
       if (state.paymentMethods.length <= 1) { showToast('至少需保留一種支付方式'); return; }
       if (!confirm('刪除後不影響既有歷史帳目，確定刪除？')) return;
+      if (editingMethodId === id) cancelEditMethod();
       state.paymentMethods = state.paymentMethods.filter(m => m.id !== id);
       saveState();
       renderAll();
       showToast('已刪除支付方式');
     }
 
-    function addPreset() {
+    // ---- 常用快記：編輯、儲存、取消、刪除 ----
+    function startEditPreset(id) {
+      const p = state.presets.find(x => x.id === id);
+      if (!p) return;
+      editingPresetId = id;
+
+      document.getElementById('newPresetName').value = p.name;
+      document.getElementById('newPresetAmount').value = p.amount;
+      if (state.categories.some(c => c.id === p.categoryId)) {
+        document.getElementById('newPresetCat').value = p.categoryId;
+      }
+      if (state.paymentMethods.some(m => m.id === p.methodId)) {
+        document.getElementById('newPresetMethod').value = p.methodId;
+      }
+
+      document.getElementById('presetFormBox').classList.add('editing-form');
+      document.getElementById('presetFormTitle').textContent = `✏️ 編輯快記按鈕：${p.name}`;
+      const btn = document.getElementById('presetSubmitBtn');
+      btn.textContent = '儲存修改';
+      btn.classList.add('save-mode');
+      document.getElementById('presetCancelBtn').style.display = 'inline-block';
+
+      renderManagePage();
+      document.getElementById('presetFormBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function cancelEditPreset() {
+      editingPresetId = null;
+      document.getElementById('newPresetName').value = '';
+      document.getElementById('newPresetAmount').value = '';
+      document.getElementById('presetFormBox').classList.remove('editing-form');
+      document.getElementById('presetFormTitle').textContent = '＋ 新增常用快記按鈕';
+      const btn = document.getElementById('presetSubmitBtn');
+      btn.textContent = '新增快記按鈕';
+      btn.classList.remove('save-mode');
+      document.getElementById('presetCancelBtn').style.display = 'none';
+      renderManagePage();
+    }
+
+    function savePreset() {
       const name = document.getElementById('newPresetName').value.trim();
       const amount = Number(document.getElementById('newPresetAmount').value);
       const categoryId = document.getElementById('newPresetCat').value;
       const methodId = document.getElementById('newPresetMethod').value;
       if (!name || !amount || amount <= 0) { showToast('請輸入快記名稱與金額'); return; }
 
-      state.presets.push({
-        id: 'p_' + Date.now(),
-        name,
-        amount: Math.round(amount),
-        categoryId,
-        methodId
-      });
-      document.getElementById('newPresetName').value = '';
-      document.getElementById('newPresetAmount').value = '';
-      saveState();
-      renderAll();
-      showToast('已新增快記按鈕');
+      if (editingPresetId) {
+        const target = state.presets.find(p => p.id === editingPresetId);
+        if (target) {
+          target.name = name;
+          target.amount = Math.round(amount);
+          target.categoryId = categoryId;
+          target.methodId = methodId;
+        }
+        cancelEditPreset();
+        saveState();
+        renderAll();
+        showToast(`已更新快記「${name}」`);
+      } else {
+        state.presets.push({
+          id: 'p_' + Date.now(),
+          name,
+          amount: Math.round(amount),
+          categoryId,
+          methodId
+        });
+        document.getElementById('newPresetName').value = '';
+        document.getElementById('newPresetAmount').value = '';
+        saveState();
+        renderAll();
+        showToast('已新增快記按鈕');
+      }
     }
 
     function deletePreset(id) {
+      if (editingPresetId === id) cancelEditPreset();
       state.presets = state.presets.filter(p => p.id !== id);
       saveState();
       renderAll();
+      showToast('已刪除快記按鈕');
     }
 
-    function addCategory() {
+    // ---- 消費分類：編輯、儲存、取消、刪除 ----
+    function startEditCategory(id) {
+      const c = state.categories.find(x => x.id === id);
+      if (!c) return;
+      editingCatId = id;
+
+      document.getElementById('newCatIcon').value = c.icon;
+      document.getElementById('newCatName').value = c.name;
+
+      document.getElementById('catFormBox').classList.add('editing-form');
+      document.getElementById('catFormTitle').textContent = `✏️ 編輯分類：${c.name}`;
+      const btn = document.getElementById('catSubmitBtn');
+      btn.textContent = '儲存修改';
+      btn.classList.add('save-mode');
+      document.getElementById('catCancelBtn').style.display = 'inline-block';
+
+      renderManagePage();
+      document.getElementById('catFormBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function cancelEditCategory() {
+      editingCatId = null;
+      document.getElementById('newCatIcon').value = '';
+      document.getElementById('newCatName').value = '';
+      document.getElementById('catFormBox').classList.remove('editing-form');
+      document.getElementById('catFormTitle').textContent = '＋ 新增消費分類';
+      const btn = document.getElementById('catSubmitBtn');
+      btn.textContent = '新增分類';
+      btn.classList.remove('save-mode');
+      document.getElementById('catCancelBtn').style.display = 'none';
+      renderManagePage();
+    }
+
+    function saveCategory() {
       const icon = document.getElementById('newCatIcon').value.trim() || '📌';
       const name = document.getElementById('newCatName').value.trim();
       if (!name) { showToast('請輸入分類名稱'); return; }
-      const palette = ['#06b6d4', '#ec4899', '#84cc16', '#f97316', '#6366f1', '#14b8a6'];
-      const color = palette[state.categories.length % palette.length];
-      state.categories.push({ id: 'cat_' + Date.now(), name, icon, color });
-      document.getElementById('newCatIcon').value = '';
-      document.getElementById('newCatName').value = '';
-      saveState();
-      renderAll();
-      showToast('已新增分類');
+
+      if (editingCatId) {
+        const target = state.categories.find(c => c.id === editingCatId);
+        if (target) {
+          target.icon = icon;
+          target.name = name;
+          // 同步更新歷史明細的分類名稱與圖示
+          state.transactions.forEach(t => {
+            if (t.categoryId === editingCatId) {
+              t.categoryName = name;
+              t.categoryIcon = icon;
+            }
+          });
+        }
+        cancelEditCategory();
+        saveState();
+        renderAll();
+        showToast(`已更新分類「${name}」`);
+      } else {
+        const palette = ['#06b6d4', '#ec4899', '#84cc16', '#f97316', '#6366f1', '#14b8a6'];
+        const color = palette[state.categories.length % palette.length];
+        state.categories.push({ id: 'cat_' + Date.now(), name, icon, color });
+        document.getElementById('newCatIcon').value = '';
+        document.getElementById('newCatName').value = '';
+        saveState();
+        renderAll();
+        showToast('已新增分類');
+      }
     }
 
     function deleteCategory(id) {
       if (state.categories.length <= 1) { showToast('至少需保留一個分類'); return; }
+      if (editingCatId === id) cancelEditCategory();
       state.categories = state.categories.filter(c => c.id !== id);
       saveState();
       renderAll();
+      showToast('已刪除分類');
     }
 
     // ==================== 匯出與還原 ====================
@@ -1967,6 +2237,7 @@
             throw new Error('格式不符');
           }
           state = { ...JSON.parse(JSON.stringify(defaultState)), ...data };
+          if (!state.budgets || typeof state.budgets !== 'object') state.budgets = {};
           saveState();
           renderAll();
           showToast('備份還原成功！');
