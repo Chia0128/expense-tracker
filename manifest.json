@@ -1,0 +1,18 @@
+{
+  "name": "chia's 記帳",
+  "short_name": "chia's 記帳",
+  "description": "每天都要記帳",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e9edf7",
+  "theme_color": "#3b4cca",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
