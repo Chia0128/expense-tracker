@@ -40,7 +40,6 @@
       padding-bottom: 84px;
     }
 
-    /* 頂部漸層標題列 */
     .header {
       background: linear-gradient(135deg, #2b3595 0%, #4c5fd5 100%);
       color: #fff;
@@ -105,7 +104,6 @@
       padding: 0 14px;
     }
 
-    /* 總覽與預算卡片 */
     .summary-card {
       background: var(--card);
       border-radius: var(--radius);
@@ -134,17 +132,13 @@
       line-height: 1.1;
     }
 
-    .today-box {
-      text-align: right;
-    }
-
+    .today-box { text-align: right; }
     .today-amount {
       font-size: 17px;
       font-weight: 700;
       color: var(--primary);
     }
 
-    /* 預算進度條 */
     .budget-box {
       background: #f8fafc;
       border: 1px solid var(--border);
@@ -166,7 +160,7 @@
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      padding: 2px 6px;
+      padding: 3px 8px;
       border-radius: 6px;
       background: var(--primary-light);
     }
@@ -193,13 +187,19 @@
       color: var(--muted);
     }
 
-    /* 區塊卡片通用 */
     .section-card {
       background: var(--card);
       border-radius: var(--radius);
       padding: 16px;
       margin-top: 14px;
       box-shadow: 0 2px 10px rgba(30, 36, 51, 0.04);
+      transition: box-shadow 0.25s ease, border-color 0.25s ease;
+      border: 2px solid transparent;
+    }
+
+    .section-card.highlight-flash {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(59, 76, 202, 0.14);
     }
 
     .section-title {
@@ -209,6 +209,59 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+    }
+
+    .section-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 18px 4px 10px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* 每日獨立花費卡片框 */
+    .day-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 12px 15px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 10px rgba(30, 36, 51, 0.05);
+      border: 1px solid #ebeff7;
+    }
+
+    .day-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 9px;
+      margin-bottom: 4px;
+      border-bottom: 1.5px solid #f1f5f9;
+    }
+
+    .day-date-label {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .day-weekday {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      background: #f1f5f9;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .day-total-label {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
     }
 
     /* 常用快記橫向列 */
@@ -224,16 +277,19 @@
     .preset-pill {
       flex: 0 0 auto;
       background: #fff;
-      border: 1px solid #dbe2f4;
+      border: 1.5px solid #dbe2f4;
       border-radius: 12px;
       padding: 8px 12px;
       text-align: center;
       cursor: pointer;
       box-shadow: 0 2px 6px rgba(59, 76, 202, 0.06);
-      transition: transform 0.1s;
+      transition: transform 0.1s, border-color 0.15s;
     }
-    .preset-pill:active { transform: scale(0.96); }
-    .preset-name { font-size: 13px; font-weight: 600; color: var(--text); }
+    .preset-pill:active {
+      transform: scale(0.95);
+      border-color: var(--primary);
+    }
+    .preset-name { font-size: 13px; font-weight: 700; color: var(--text); }
     .preset-price { font-size: 13px; font-weight: 700; color: var(--primary); margin-top: 2px; }
 
     /* 輸入表單 */
@@ -266,14 +322,8 @@
       outline: none;
     }
 
-    input:focus, select:focus {
-      border-color: var(--primary);
-    }
-
-    #amountInput {
-      font-size: 20px;
-      font-weight: 700;
-    }
+    input:focus, select:focus { border-color: var(--primary); }
+    #amountInput { font-size: 20px; font-weight: 700; }
 
     .chip-group {
       display: flex;
@@ -283,7 +333,7 @@
     }
 
     .chip {
-      padding: 7px 12px;
+      padding: 7px 11px;
       border-radius: 10px;
       border: 1.5px solid var(--border);
       background: #fff;
@@ -307,12 +357,12 @@
       color: var(--primary-dark);
       font-size: 12.5px;
       font-weight: 600;
-      padding: 8px 12px;
+      padding: 9px 12px;
       border-radius: 10px;
       margin-bottom: 12px;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
+      flex-direction: column;
+      gap: 3px;
     }
 
     .btn-primary {
@@ -329,15 +379,15 @@
     }
     .btn-primary:active { opacity: 0.92; }
 
-    /* 明細列表 */
+    /* 明細列 */
     .tx-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 11px 0;
+      padding: 10px 0;
       border-bottom: 1px solid #f1f5f9;
     }
-    .tx-item:last-child { border-bottom: none; }
+    .tx-item:last-child { border-bottom: none; padding-bottom: 2px; }
 
     .tx-left {
       display: flex;
@@ -347,14 +397,14 @@
     }
 
     .tx-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
       background: #f1f5f9;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
+      font-size: 17px;
       flex-shrink: 0;
     }
 
@@ -367,13 +417,22 @@
       text-overflow: ellipsis;
     }
     .tx-meta {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--muted);
       margin-top: 3px;
       display: flex;
       flex-wrap: wrap;
       gap: 5px;
       align-items: center;
+    }
+
+    .acc-tag {
+      background: #eef2ff;
+      color: #3730a3;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
     }
 
     .due-tag {
@@ -392,10 +451,7 @@
       flex-shrink: 0;
     }
 
-    .tx-amount {
-      font-size: 15px;
-      font-weight: 700;
-    }
+    .tx-amount { font-size: 15px; font-weight: 700; }
 
     .del-btn {
       background: #fee2e2;
@@ -404,22 +460,40 @@
       border-radius: 7px;
       padding: 4px 8px;
       font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
     }
 
-    /* 統計頁圖表與帳單 */
-    .chart-wrap {
+    .mini-btn {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: none;
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* 帳戶卡片 */
+    .bank-card {
       display: flex;
-      flex-direction: column;
+      justify-content: space-between;
       align-items: center;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
     }
-    canvas {
-      max-width: 100%;
-    }
-    .legend-list {
-      width: 100%;
-      margin-top: 12px;
-    }
+    .bank-name { font-size: 14.5px; font-weight: 700; }
+    .bank-linked { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+    .bank-balance { font-size: 18px; font-weight: 800; color: var(--text); text-align: right; }
+
+    /* 統計與帳單 */
+    .chart-wrap { display: flex; flex-direction: column; align-items: center; }
+    canvas { max-width: 100%; }
+    .legend-list { width: 100%; margin-top: 12px; }
     .legend-row {
       display: flex;
       justify-content: space-between;
@@ -447,32 +521,42 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 4px;
+      margin-bottom: 5px;
     }
     .bill-card-name { font-weight: 700; font-size: 14px; }
     .bill-amount { font-weight: 800; font-size: 16px; color: var(--primary-dark); }
     .bill-sub {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       font-size: 12px;
       color: var(--muted);
+      gap: 6px;
+      flex-wrap: wrap;
     }
     .status-billed {
       background: #fee2e2;
       color: #b91c1c;
-      padding: 1px 7px;
+      padding: 2px 7px;
       border-radius: 999px;
       font-weight: 600;
     }
     .status-unbilled {
       background: #e0e7ff;
       color: #3730a3;
-      padding: 1px 7px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .status-paid {
+      background: #d1fae5;
+      color: #065f46;
+      padding: 2px 7px;
       border-radius: 999px;
       font-weight: 600;
     }
 
-    /* 管理與設定頁 */
+    /* 管理與表單 */
     .manage-item {
       display: flex;
       justify-content: space-between;
@@ -482,6 +566,7 @@
       border-radius: 10px;
       margin-bottom: 8px;
       font-size: 13.5px;
+      gap: 8px;
     }
     .inline-form {
       display: flex;
@@ -520,7 +605,7 @@
       margin-bottom: 10px;
     }
 
-    /* 底部導覽列 */
+    /* 底部 4 分頁導覽列 */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -541,20 +626,17 @@
       align-items: center;
       gap: 3px;
       color: var(--muted);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
-      width: 33.33%;
+      width: 25%;
     }
-    .nav-btn.active {
-      color: var(--primary);
-    }
+    .nav-btn.active { color: var(--primary); }
     .nav-icon { font-size: 19px; }
 
     .tab-page { display: none; }
     .tab-page.active { display: block; }
 
-    /* Toast 提示 */
     .toast {
       position: fixed;
       top: 16px;
@@ -564,12 +646,13 @@
       color: #fff;
       padding: 10px 18px;
       border-radius: 999px;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 600;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
       transition: transform 0.25s ease;
       z-index: 100;
-      white-space: nowrap;
+      max-width: 90%;
+      text-align: center;
     }
     .toast.show { transform: translateX(-50%) translateY(0); }
   </style>
@@ -620,18 +703,21 @@
         </div>
       </div>
 
-      <!-- 一鍵常用快記 -->
+      <!-- 一鍵常用快記（點擊帶入表單） -->
       <div class="section-card">
         <div class="section-title">
           <span>⚡ 一鍵常用快記</span>
-          <span style="font-size:12px; color:var(--muted); font-weight:400;">點擊直接入帳</span>
+          <span style="font-size:12px; color:var(--muted); font-weight:400;">點擊帶入下方表單</span>
         </div>
         <div id="presetList" class="preset-scroll"></div>
       </div>
 
-      <!-- 快速記帳表單 -->
-      <div class="section-card">
-        <div class="section-title"><span>✏️ 新增支出</span></div>
+      <!-- 新增支出表單 -->
+      <div id="addExpenseCard" class="section-card">
+        <div class="section-title">
+          <span>✏️ 新增支出</span>
+          <button type="button" class="budget-edit-btn" onclick="clearExpenseForm()">清空欄位</button>
+        </div>
 
         <div class="input-grid">
           <div>
@@ -640,95 +726,175 @@
           </div>
           <div>
             <label class="field-label">消費日期</label>
-            <input type="date" id="dateInput" onchange="updateDuePreview()" />
+            <input type="date" id="dateInput" onchange="updateMethodPreview()" />
           </div>
         </div>
 
         <label class="field-label">消費分類</label>
         <div id="categoryChips" class="chip-group"></div>
 
-        <label class="field-label">付款方式 / 信用卡</label>
-        <div id="accountChips" class="chip-group"></div>
+        <label class="field-label">扣款方式 / 信用卡</label>
+        <div id="methodChips" class="chip-group"></div>
 
-        <div id="duePreviewBox" class="due-preview" style="display:none;">
-          <span id="duePreviewText"></span>
-          <span id="dueCycleBadge" style="font-size:11px; opacity:0.85;"></span>
+        <!-- 扣款帳戶 & 結帳繳費日即時預覽 -->
+        <div id="methodPreviewBox" class="due-preview" style="display:none;">
+          <div id="methodLinkedText"></div>
+          <div id="methodDueText" style="font-size:12px; opacity:0.9;"></div>
         </div>
 
         <div style="margin-bottom: 12px;">
           <label class="field-label">備註（選填）</label>
-          <input type="text" id="noteInput" placeholder="例如：健康餐盒、高鐵票..." />
+          <input type="text" id="noteInput" placeholder="例如：無糖豆漿、健康餐盒..." />
         </div>
 
         <button class="btn-primary" onclick="addTransaction()">新增記帳</button>
       </div>
 
-      <!-- 本月明細 -->
-      <div class="section-card">
-        <div class="section-title">
-          <span>📋 本月消費明細</span>
-          <span id="txCountLabel" style="font-size:12px; color:var(--muted);">0 筆</span>
-        </div>
-        <div id="txList"></div>
+      <!-- 本月每日獨立花費明細框 -->
+      <div class="section-header-bar">
+        <span>📅 本月每日花費</span>
+        <span id="txCountLabel" style="font-size:12px; color:var(--muted); font-weight:600;">0 筆</span>
       </div>
+      <div id="dailyTxContainer"></div>
     </div>
 
-    <!-- ==================== 分頁 2：統計與帳單 ==================== -->
-    <div id="page-stats" class="tab-page">
-      <div class="section-card" style="margin-top:-36px;">
-        <div class="section-title"><span>📊 本月分類佔比</span></div>
-        <div class="chart-wrap">
-          <canvas id="pieCanvas" width="240" height="240"></canvas>
-          <div id="pieLegend" class="legend-list"></div>
+    <!-- ==================== 分頁 2：帳戶與轉帳 ==================== -->
+    <div id="page-accounts" class="tab-page">
+      <div class="summary-card">
+        <div class="summary-label">所有帳戶總餘額</div>
+        <div class="summary-amount" id="totalAssetDisplay">$0</div>
+        <div style="font-size:12px; color:var(--muted); margin-top:6px;">
+          即時扣款會自動扣除對應帳戶；信用卡消費可於帳單出帳後按「繳費扣款」。
         </div>
       </div>
 
+      <!-- 各帳戶餘額與修改 -->
       <div class="section-card">
         <div class="section-title">
-          <span>💳 信用卡各期帳單試算</span>
+          <span>🏦 帳戶餘額總覽</span>
+          <span style="font-size:12px; color:var(--muted); font-weight:400;">可隨時校準餘額</span>
+        </div>
+        <div id="bankAccountOverviewList"></div>
+      </div>
+
+      <!-- 帳戶間轉帳 -->
+      <div class="section-card">
+        <div class="section-title"><span>🔄 帳戶間轉帳</span></div>
+        <div class="row-2" style="margin-bottom:10px;">
+          <div>
+            <label class="field-label">轉出帳戶</label>
+            <select id="transferFromSelect"></select>
+          </div>
+          <div>
+            <label class="field-label">轉入帳戶</label>
+            <select id="transferToSelect"></select>
+          </div>
+        </div>
+        <div class="row-2" style="margin-bottom:10px;">
+          <div>
+            <label class="field-label">轉帳金額 ($)</label>
+            <input type="number" id="transferAmountInput" inputmode="numeric" placeholder="0" />
+          </div>
+          <div>
+            <label class="field-label">日期</label>
+            <input type="date" id="transferDateInput" />
+          </div>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label class="field-label">備註（選填）</label>
+          <input type="text" id="transferNoteInput" placeholder="例如：提領現金、轉入繳卡費..." />
+        </div>
+        <button class="btn-primary" onclick="executeTransfer()">確認轉帳</button>
+      </div>
+
+      <!-- 信用卡各期帳單與繳費扣款 -->
+      <div class="section-card">
+        <div class="section-title">
+          <span>💳 信用卡各期帳單</span>
           <span style="font-size:11.5px; color:var(--muted); font-weight:400;">依結帳日自動歸戶</span>
         </div>
         <div id="creditBillList"></div>
       </div>
 
+      <!-- 近期轉帳紀錄 -->
       <div class="section-card">
-        <div class="section-title"><span>👛 本月各支付方式累計</span></div>
-        <div id="accountSummaryList"></div>
+        <div class="section-title"><span>📜 近期轉帳紀錄</span></div>
+        <div id="transferLogList"></div>
       </div>
     </div>
 
-    <!-- ==================== 分頁 3：管理與備份 ==================== -->
-    <div id="page-manage" class="tab-page">
+    <!-- ==================== 分頁 3：統計 ==================== -->
+    <div id="page-stats" class="tab-page">
       <div class="section-card" style="margin-top:-36px;">
-        <div class="section-title"><span>💳 帳戶與信用卡管理</span></div>
-        <div id="manageAccountList"></div>
+        <div class="section-title"><span>📊 本月分類佔比</span></div>
+        <div class="chart-wrap">
+          <canvas id="pieCanvas" width="220" height="220"></canvas>
+          <div id="pieLegend" class="legend-list"></div>
+        </div>
+      </div>
 
+      <div class="section-card">
+        <div class="section-title"><span>💳 本月各扣款方式累計</span></div>
+        <div id="methodSummaryList"></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title"><span>🏦 本月各扣款帳戶歸屬累計</span></div>
+        <div id="bankSpendSummaryList"></div>
+      </div>
+    </div>
+
+    <!-- ==================== 分頁 4：管理與備份 ==================== -->
+    <div id="page-manage" class="tab-page">
+      <!-- 1. 帳戶管理 -->
+      <div class="section-card" style="margin-top:-36px;">
+        <div class="section-title"><span>🏦 資金帳戶管理</span></div>
+        <div id="manageBankList"></div>
         <div class="inline-form">
-          <div style="font-size:13px; font-weight:700;">＋ 新增帳戶 / 信用卡</div>
+          <div style="font-size:13px; font-weight:700;">＋ 新增銀行 / 現金帳戶</div>
           <div class="row-2">
-            <input type="text" id="newAccName" placeholder="名稱 (如：中信 LINE Pay)" />
-            <select id="newAccType" onchange="toggleCreditFields()">
+            <input type="text" id="newBankName" placeholder="名稱 (如：玉山帳戶)" />
+            <input type="number" id="newBankBalance" inputmode="numeric" placeholder="初始餘額 ($)" />
+          </div>
+          <button class="btn-secondary" onclick="addBankAccount()">新增帳戶</button>
+        </div>
+      </div>
+
+      <!-- 2. 扣款方式 / 信用卡管理 -->
+      <div class="section-card">
+        <div class="section-title"><span>💳 扣款方式 / 信用卡管理</span></div>
+        <div id="manageMethodList"></div>
+        <div class="inline-form">
+          <div style="font-size:13px; font-weight:700;">＋ 新增支付方式或信用卡</div>
+          <div class="row-2">
+            <input type="text" id="newMethodName" placeholder="名稱 (如：中信英雄聯盟)" />
+            <select id="newMethodType" onchange="toggleCreditFields()">
               <option value="credit">信用卡 (設結帳/繳費日)</option>
-              <option value="cash">現金 / 金融卡 (即時扣款)</option>
+              <option value="debit">即時扣款 (現金/簽帳卡)</option>
             </select>
+          </div>
+          <div>
+            <label class="field-label">連結扣款帳戶</label>
+            <select id="newMethodLinkedBank"></select>
           </div>
           <div id="creditDateFields" class="row-2">
             <div>
               <label class="field-label">每月結帳日 (1~31)</label>
-              <input type="number" id="newAccCloseDay" min="1" max="31" value="20" oninput="updateRuleHint()" />
+              <input type="number" id="newMethodCloseDay" min="1" max="31" value="20" oninput="updateRuleHint()" />
             </div>
             <div>
               <label class="field-label">每月繳費日 (1~31)</label>
-              <input type="number" id="newAccDueDay" min="1" max="31" value="5" oninput="updateRuleHint()" />
+              <input type="number" id="newMethodDueDay" min="1" max="31" value="5" oninput="updateRuleHint()" />
             </div>
           </div>
           <div id="rulePreviewHint" style="font-size:12px; color:var(--primary-dark);">
             範例：12/20 刷卡 → 1/5 繳費；12/21 刷卡 → 2/5 繳費
           </div>
-          <button class="btn-secondary" onclick="addAccount()">新增此支付方式</button>
+          <button class="btn-secondary" onclick="addPaymentMethod()">新增此扣款方式</button>
         </div>
       </div>
 
+      <!-- 3. 常用快記管理 -->
       <div class="section-card">
         <div class="section-title"><span>⚡ 常用快記按鈕管理</span></div>
         <div id="managePresetList"></div>
@@ -739,12 +905,13 @@
           </div>
           <div class="row-2">
             <select id="newPresetCat"></select>
-            <select id="newPresetAcc"></select>
+            <select id="newPresetMethod"></select>
           </div>
           <button class="btn-secondary" onclick="addPreset()">新增快記按鈕</button>
         </div>
       </div>
 
+      <!-- 4. 分類管理 -->
       <div class="section-card">
         <div class="section-title"><span>🏷️ 消費分類管理</span></div>
         <div id="manageCatList"></div>
@@ -757,10 +924,11 @@
         </div>
       </div>
 
+      <!-- 5. 備份與還原 -->
       <div class="section-card">
         <div class="section-title"><span>💾 本機資料備份與還原</span></div>
         <p style="font-size:12.5px; color:var(--muted); margin-top:0;">
-          所有資料皆存於此裝置瀏覽器內，無需網路。換手機或清除瀏覽器快取前，建議下載 JSON 備份檔。
+          所有帳本、帳戶餘額與設定皆存於本機瀏覽器，完全離線運作。建議定期下載 JSON 備份。
         </p>
         <button class="btn-outline-full" onclick="exportCSV()">📥 匯出 Excel 明細 (.csv)</button>
         <button class="btn-outline-full" onclick="exportJSON()">📦 匯出完整設定與帳本備份 (.json)</button>
@@ -770,27 +938,44 @@
     </div>
   </div>
 
-  <!-- 底部導覽列 -->
+  <!-- 底部 4 分頁導覽列 -->
   <nav class="bottom-nav">
     <button class="nav-btn active" onclick="switchTab('record', this)">
       <span class="nav-icon">📝</span>
       <span>記帳</span>
     </button>
+    <button class="nav-btn" onclick="switchTab('accounts', this)">
+      <span class="nav-icon">🏦</span>
+      <span>帳戶</span>
+    </button>
     <button class="nav-btn" onclick="switchTab('stats', this)">
       <span class="nav-icon">📊</span>
-      <span>統計與帳單</span>
+      <span>統計</span>
     </button>
     <button class="nav-btn" onclick="switchTab('manage', this)">
       <span class="nav-icon">⚙️</span>
-      <span>管理與備份</span>
+      <span>管理</span>
     </button>
   </nav>
 
   <script>
-    const STORAGE_KEY = 'offline_expense_app_v1';
+    const STORAGE_KEY = 'offline_expense_app_v2';
 
     const defaultState = {
       budget: 15000,
+      bankAccounts: [
+        { id: 'ba_cash', name: '現金錢包', balance: 2000 },
+        { id: 'ba_ctbc', name: '中信帳戶', balance: 15000 },
+        { id: 'ba_taishin', name: '台新 Richart 帳戶', balance: 20000 },
+        { id: 'ba_huanan', name: '華南 SnY 帳戶', balance: 10000 }
+      ],
+      paymentMethods: [
+        { id: 'pm_ctbc_lp', name: '中信 LINE Pay', type: 'credit', linkedAccountId: 'ba_ctbc', statementDay: 15, dueDay: 3 },
+        { id: 'pm_ctbc_uni', name: '中信 uniopen', type: 'credit', linkedAccountId: 'ba_ctbc', statementDay: 15, dueDay: 3 },
+        { id: 'pm_ts_rc', name: '台新 Richart 卡', type: 'credit', linkedAccountId: 'ba_taishin', statementDay: 20, dueDay: 5 },
+        { id: 'pm_hn_sny', name: '華南 SnY 簽帳', type: 'debit', linkedAccountId: 'ba_huanan', statementDay: null, dueDay: null },
+        { id: 'pm_cash', name: '現金', type: 'debit', linkedAccountId: 'ba_cash', statementDay: null, dueDay: null }
+      ],
       categories: [
         { id: 'cat_food', name: '餐飲', icon: '🍱', color: '#3b82f6' },
         { id: 'cat_trans', name: '交通', icon: '🚇', color: '#10b981' },
@@ -799,24 +984,20 @@
         { id: 'cat_ent', name: '娛樂', icon: '🎮', color: '#f59e0b' },
         { id: 'cat_other', name: '其他', icon: '📌', color: '#64748b' }
       ],
-      accounts: [
-        { id: 'acc_richart', name: '台新 Richart', type: 'credit', statementDay: 20, dueDay: 5 },
-        { id: 'acc_uniopen', name: '中信 uniopen', type: 'credit', statementDay: 15, dueDay: 3 },
-        { id: 'acc_sny', name: '華南 SnY', type: 'cash', statementDay: null, dueDay: null },
-        { id: 'acc_cash', name: '現金', type: 'cash', statementDay: null, dueDay: null }
-      ],
       presets: [
-        { id: 'p_1', name: '早餐', amount: 65, categoryId: 'cat_food', accountId: 'acc_cash' },
-        { id: 'p_2', name: '健康餐盒', amount: 120, categoryId: 'cat_food', accountId: 'acc_richart' },
-        { id: 'p_3', name: '無糖豆漿', amount: 25, categoryId: 'cat_food', accountId: 'acc_uniopen' },
-        { id: 'p_4', name: '飲料', amount: 50, categoryId: 'cat_food', accountId: 'acc_richart' }
+        { id: 'p_1', name: '無糖豆漿', amount: 25, categoryId: 'cat_food', methodId: 'pm_cash' },
+        { id: 'p_2', name: '早餐', amount: 65, categoryId: 'cat_food', methodId: 'pm_cash' },
+        { id: 'p_3', name: '健康餐盒', amount: 120, categoryId: 'cat_food', methodId: 'pm_ctbc_lp' },
+        { id: 'p_4', name: '飲料', amount: 50, categoryId: 'cat_food', methodId: 'pm_ts_rc' }
       ],
-      transactions: []
+      transactions: [],
+      transfers: [],
+      paidBills: {}
     };
 
     let state = loadState();
     let selectedCatId = state.categories[0]?.id || '';
-    let selectedAccId = state.accounts[0]?.id || '';
+    let selectedMethodId = state.paymentMethods[0]?.id || '';
 
     const now = new Date();
     let viewYear = now.getFullYear();
@@ -842,28 +1023,35 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
     }
 
     function getTodayStr() {
       const d = new Date();
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
     function daysInMonth(year, month) {
       return new Date(year, month, 0).getDate();
     }
 
-    function calcBillingDates(txDateStr, account) {
-      if (!account || account.type !== 'credit' || !account.statementDay || !account.dueDay) {
+    function getWeekdayZh(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const day = new Date(y, m - 1, d).getDay();
+      return ['週日', '週一', '週二', '週三', '週四', '週五', '週六'][day];
+    }
+
+    function getBankById(id) {
+      return state.bankAccounts.find(b => b.id === id);
+    }
+
+    function calcBillingDates(txDateStr, method) {
+      if (!method || method.type !== 'credit' || !method.statementDay || !method.dueDay) {
         return null;
       }
       const [y, m, d] = txDateStr.split('-').map(Number);
-      const sDay = Number(account.statementDay);
-      const dDay = Number(account.dueDay);
+      const sDay = Number(method.statementDay);
+      const dDay = Number(method.dueDay);
 
       let closeYear = y;
       let closeMonth = m;
@@ -872,10 +1060,7 @@
 
       if (isNextCycle) {
         closeMonth += 1;
-        if (closeMonth > 12) {
-          closeMonth = 1;
-          closeYear += 1;
-        }
+        if (closeMonth > 12) { closeMonth = 1; closeYear += 1; }
       }
       const actualCloseDay = Math.min(sDay, daysInMonth(closeYear, closeMonth));
       const closeDateStr = `${closeYear}-${String(closeMonth).padStart(2, '0')}-${String(actualCloseDay).padStart(2, '0')}`;
@@ -884,25 +1069,22 @@
       let dueMonth = closeMonth;
       if (dDay <= sDay) {
         dueMonth += 1;
-        if (dueMonth > 12) {
-          dueMonth = 1;
-          dueYear += 1;
-        }
+        if (dueMonth > 12) { dueMonth = 1; dueYear += 1; }
       }
       const actualDueDay = Math.min(dDay, daysInMonth(dueYear, dueMonth));
       const dueDateStr = `${dueYear}-${String(dueMonth).padStart(2, '0')}-${String(actualDueDay).padStart(2, '0')}`;
-      const shortDue = `${dueMonth}/${actualDueDay}`;
-
-      return { closeDateStr, dueDateStr, shortDue, isNextCycle };
+      return { closeDateStr, dueDateStr, shortDue: `${dueMonth}/${actualDueDay}`, isNextCycle };
     }
 
+    // ==================== 總渲染入口 ====================
     function renderAll() {
       document.getElementById('currentMonthLabel').textContent = `${viewYear}年${viewMonth}月`;
       renderSummaryAndBudget();
       renderPresets();
       renderSelectors();
-      updateDuePreview();
-      renderTransactionList();
+      updateMethodPreview();
+      renderDailyTransactions();
+      renderAccountsPage();
       renderStatsPage();
       renderManagePage();
     }
@@ -919,6 +1101,7 @@
       return state.transactions.filter(t => t.date.startsWith(prefix));
     }
 
+    // ==================== 分頁 1：記帳 ====================
     function renderSummaryAndBudget() {
       const monthTxs = getMonthTransactions(viewYear, viewMonth);
       const monthSum = monthTxs.reduce((acc, t) => acc + Number(t.amount), 0);
@@ -937,14 +1120,7 @@
       const pct = budget > 0 ? Math.min(100, (monthSum / budget) * 100) : 0;
       const bar = document.getElementById('budgetBarFill');
       bar.style.width = `${pct}%`;
-
-      if (budget > 0 && monthSum > budget) {
-        bar.style.background = 'var(--danger)';
-      } else if (pct >= 75) {
-        bar.style.background = 'var(--warning)';
-      } else {
-        bar.style.background = 'var(--success)';
-      }
+      bar.style.background = (budget > 0 && monthSum > budget) ? 'var(--danger)' : (pct >= 75 ? 'var(--warning)' : 'var(--success)');
 
       const remain = budget - monthSum;
       const remainEl = document.getElementById('budgetRemainText');
@@ -977,51 +1153,58 @@
     function renderPresets() {
       const container = document.getElementById('presetList');
       if (!state.presets.length) {
-        container.innerHTML = '<div style="font-size:13px; color:var(--muted);">尚未設定快記按鈕，可至「管理與備份」新增</div>';
+        container.innerHTML = '<div style="font-size:13px; color:var(--muted);">尚未設定快記，可至「管理」新增</div>';
         return;
       }
       container.innerHTML = state.presets.map(p => `
-        <div class="preset-pill" onclick="triggerPreset('${p.id}')">
+        <div class="preset-pill" onclick="fillPresetToForm('${p.id}')">
           <div class="preset-name">${escapeHtml(p.name)}</div>
           <div class="preset-price">$${Number(p.amount).toLocaleString()}</div>
         </div>
       `).join('');
     }
 
-    function triggerPreset(presetId) {
+    // 需求 4：一鍵快記改為「帶入新增支出欄位」，讓使用者可即時修改付款方式或金額
+    function fillPresetToForm(presetId) {
       const p = state.presets.find(x => x.id === presetId);
       if (!p) return;
-      const dateStr = document.getElementById('dateInput').value || getTodayStr();
-      const cat = state.categories.find(c => c.id === p.categoryId) || state.categories[0];
-      const acc = state.accounts.find(a => a.id === p.accountId) || state.accounts[0];
 
-      const billing = calcBillingDates(dateStr, acc);
-      state.transactions.unshift({
-        id: 'tx_' + Date.now(),
-        date: dateStr,
-        amount: Number(p.amount),
-        categoryId: cat ? cat.id : '',
-        categoryName: cat ? cat.name : '未分類',
-        categoryIcon: cat ? cat.icon : '📌',
-        accountId: acc ? acc.id : '',
-        accountName: acc ? acc.name : '現金',
-        dueDateStr: billing ? billing.dueDateStr : null,
-        closeDateStr: billing ? billing.closeDateStr : null,
-        note: p.name
-      });
+      document.getElementById('amountInput').value = p.amount;
+      document.getElementById('noteInput').value = p.name;
 
-      saveState();
-      renderAll();
-      const dueMsg = billing ? `（${billing.shortDue} 繳費）` : '';
-      showToast(`已快記：${p.name} $${p.amount}${dueMsg}`);
+      if (state.categories.some(c => c.id === p.categoryId)) {
+        selectedCatId = p.categoryId;
+      }
+      if (state.paymentMethods.some(m => m.id === p.methodId)) {
+        selectedMethodId = p.methodId;
+      }
+
+      renderSelectors();
+      updateMethodPreview();
+
+      const card = document.getElementById('addExpenseCard');
+      card.classList.remove('highlight-flash');
+      void card.offsetWidth;
+      card.classList.add('highlight-flash');
+      setTimeout(() => card.classList.remove('highlight-flash'), 900);
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+      showToast(`已帶入「${p.name} $${p.amount}」，確認付款方式後按新增！`);
+    }
+
+    function clearExpenseForm() {
+      document.getElementById('amountInput').value = '';
+      document.getElementById('noteInput').value = '';
+      document.getElementById('dateInput').value = getTodayStr();
+      updateMethodPreview();
     }
 
     function renderSelectors() {
       if (!state.categories.some(c => c.id === selectedCatId)) {
         selectedCatId = state.categories[0]?.id || '';
       }
-      if (!state.accounts.some(a => a.id === selectedAccId)) {
-        selectedAccId = state.accounts[0]?.id || '';
+      if (!state.paymentMethods.some(m => m.id === selectedMethodId)) {
+        selectedMethodId = state.paymentMethods[0]?.id || '';
       }
 
       document.getElementById('categoryChips').innerHTML = state.categories.map(c => `
@@ -1030,11 +1213,11 @@
         </button>
       `).join('');
 
-      document.getElementById('accountChips').innerHTML = state.accounts.map(a => {
-        const sub = a.type === 'credit' ? ` (${a.statementDay}結/${a.dueDay}繳)` : '';
+      document.getElementById('methodChips').innerHTML = state.paymentMethods.map(m => {
+        const sub = m.type === 'credit' ? ` (${m.statementDay}結/${m.dueDay}繳)` : '';
         return `
-          <button type="button" class="chip ${a.id === selectedAccId ? 'active' : ''}" onclick="selectAccount('${a.id}')">
-            <span>${escapeHtml(a.name)}</span><span style="font-size:11px; opacity:0.85;">${sub}</span>
+          <button type="button" class="chip ${m.id === selectedMethodId ? 'active' : ''}" onclick="selectMethod('${m.id}')">
+            <span>${escapeHtml(m.name)}</span><span style="font-size:11px; opacity:0.85;">${sub}</span>
           </button>
         `;
       }).join('');
@@ -1045,25 +1228,32 @@
       renderSelectors();
     }
 
-    function selectAccount(id) {
-      selectedAccId = id;
+    function selectMethod(id) {
+      selectedMethodId = id;
       renderSelectors();
-      updateDuePreview();
+      updateMethodPreview();
     }
 
-    function updateDuePreview() {
-      const box = document.getElementById('duePreviewBox');
-      const acc = state.accounts.find(a => a.id === selectedAccId);
-      const dateStr = document.getElementById('dateInput').value || getTodayStr();
-      const billing = calcBillingDates(dateStr, acc);
+    function updateMethodPreview() {
+      const box = document.getElementById('methodPreviewBox');
+      const m = state.paymentMethods.find(x => x.id === selectedMethodId);
+      if (!m) { box.style.display = 'none'; return; }
 
-      if (!billing) {
-        box.style.display = 'none';
-        return;
-      }
+      const bank = getBankById(m.linkedAccountId);
+      const bankName = bank ? bank.name : '未指定帳戶';
+      const dateStr = document.getElementById('dateInput').value || getTodayStr();
+
       box.style.display = 'flex';
-      document.getElementById('duePreviewText').textContent = `📅 預計繳費日：${billing.dueDateStr.replace(/-/g, '/')}`;
-      document.getElementById('dueCycleBadge').textContent = billing.isNextCycle ? '已過結帳日・計入下期' : '本期帳單內';
+      if (m.type === 'credit') {
+        const billing = calcBillingDates(dateStr, m);
+        document.getElementById('methodLinkedText').textContent = `🏦 扣款帳戶：${bankName}（信用卡帳單扣款）`;
+        document.getElementById('methodDueText').textContent = billing
+          ? `📅 預計繳費日：${billing.dueDateStr.replace(/-/g, '/')}（${billing.isNextCycle ? '已過結帳日・計入下期' : '本期帳單內'}）`
+          : '';
+      } else {
+        document.getElementById('methodLinkedText').textContent = `🏦 扣款帳戶：${bankName}（目前餘額 $${bank ? bank.balance.toLocaleString() : 0}）`;
+        document.getElementById('methodDueText').textContent = '⚡ 即時扣款：新增後將自動從此帳戶扣除金額';
+      }
     }
 
     function addTransaction() {
@@ -1072,27 +1262,35 @@
         showToast('請輸入大於 0 的金額');
         return;
       }
+      const roundedAmt = Math.round(amount);
       const dateStr = document.getElementById('dateInput').value || getTodayStr();
       const note = document.getElementById('noteInput').value.trim();
       const cat = state.categories.find(c => c.id === selectedCatId) || state.categories[0];
-      const acc = state.accounts.find(a => a.id === selectedAccId) || state.accounts[0];
-      const billing = calcBillingDates(dateStr, acc);
+      const method = state.paymentMethods.find(m => m.id === selectedMethodId) || state.paymentMethods[0];
+      const bank = method ? getBankById(method.linkedAccountId) : null;
+      const billing = calcBillingDates(dateStr, method);
+
+      // 若為即時扣款（現金 / 簽帳卡），直接扣除連結帳戶餘額
+      if (method && method.type === 'debit' && bank) {
+        bank.balance -= roundedAmt;
+      }
 
       state.transactions.unshift({
         id: 'tx_' + Date.now(),
         date: dateStr,
-        amount: Math.round(amount),
+        amount: roundedAmt,
         categoryId: cat ? cat.id : '',
         categoryName: cat ? cat.name : '未分類',
         categoryIcon: cat ? cat.icon : '📌',
-        accountId: acc ? acc.id : '',
-        accountName: acc ? acc.name : '現金',
+        methodId: method ? method.id : '',
+        methodName: method ? method.name : '現金',
+        methodType: method ? method.type : 'debit',
+        linkedAccountId: bank ? bank.id : '',
+        linkedAccountName: bank ? bank.name : '未指定',
         dueDateStr: billing ? billing.dueDateStr : null,
         closeDateStr: billing ? billing.closeDateStr : null,
         note: note
       });
-
-      state.transactions.sort((a, b) => b.date.localeCompare(a.date));
 
       document.getElementById('amountInput').value = '';
       document.getElementById('noteInput').value = '';
@@ -1107,59 +1305,336 @@
     }
 
     function deleteTransaction(id) {
-      if (!confirm('確定要刪除這筆紀錄嗎？')) return;
+      const tx = state.transactions.find(t => t.id === id);
+      if (!tx) return;
+      const msg = tx.methodType === 'debit'
+        ? `確定刪除這筆紀錄？（將自動退回 $${tx.amount.toLocaleString()} 至「${tx.linkedAccountName}」）`
+        : '確定刪除這筆信用卡消費紀錄？';
+      if (!confirm(msg)) return;
+
+      // 刪除即時扣款紀錄時，自動把錢加回原扣款帳戶
+      if (tx.methodType === 'debit' && tx.linkedAccountId) {
+        const bank = getBankById(tx.linkedAccountId);
+        if (bank) bank.balance += Number(tx.amount);
+      }
+
       state.transactions = state.transactions.filter(t => t.id !== id);
       saveState();
       renderAll();
       showToast('已刪除紀錄');
     }
 
-    function renderTransactionList() {
-      const list = getMonthTransactions(viewYear, viewMonth)
-        .sort((a, b) => b.date.localeCompare(a.date));
-
+    // 需求 1：每天獨立一個卡片框，新日期往上疊
+    function renderDailyTransactions() {
+      const list = getMonthTransactions(viewYear, viewMonth);
       document.getElementById('txCountLabel').textContent = `${list.length} 筆`;
-      const container = document.getElementById('txList');
+      const container = document.getElementById('dailyTxContainer');
 
       if (!list.length) {
-        container.innerHTML = '<div style="text-align:center; color:var(--muted); padding:20px 0; font-size:13.5px;">本月尚無消費紀錄</div>';
+        container.innerHTML = '<div class="day-card" style="text-align:center; color:var(--muted); padding:24px 0; font-size:13.5px;">本月尚無消費紀錄</div>';
         return;
       }
 
-      container.innerHTML = list.map(t => {
-        const title = t.note ? `${escapeHtml(t.note)} (${escapeHtml(t.categoryName)})` : escapeHtml(t.categoryName);
-        let dueBadge = '';
-        if (t.dueDateStr) {
-          const parts = t.dueDateStr.split('-');
-          dueBadge = `<span class="due-tag">${Number(parts[1])}/${Number(parts[2])} 繳費</span>`;
-        }
-        return `
-          <div class="tx-item">
-            <div class="tx-left">
-              <div class="tx-icon">${t.categoryIcon || '📌'}</div>
-              <div class="tx-info">
-                <div class="tx-title">${title}</div>
-                <div class="tx-meta">
-                  <span>${t.date.slice(5).replace('-', '/')}</span>
-                  <span>· ${escapeHtml(t.accountName)}</span>
-                  ${dueBadge}
+      // 依日期分組
+      const grouped = {};
+      list.forEach(t => {
+        if (!grouped[t.date]) grouped[t.date] = [];
+        grouped[t.date].push(t);
+      });
+
+      // 日期由新到舊排序（12/2 疊在 12/1 上面）
+      const sortedDates = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
+
+      container.innerHTML = sortedDates.map(dateStr => {
+        const dayTxs = grouped[dateStr];
+        const dayTotal = dayTxs.reduce((s, t) => s + Number(t.amount), 0);
+        const [, mm, dd] = dateStr.split('-');
+        const weekday = getWeekdayZh(dateStr);
+
+        const rowsHtml = dayTxs.map(t => {
+          const title = t.note ? `${escapeHtml(t.note)} (${escapeHtml(t.categoryName)})` : escapeHtml(t.categoryName);
+          const accBadge = `<span class="acc-tag">${escapeHtml(t.linkedAccountName || '現金')}</span>`;
+          let dueBadge = '';
+          if (t.dueDateStr) {
+            const parts = t.dueDateStr.split('-');
+            dueBadge = `<span class="due-tag">${Number(parts[1])}/${Number(parts[2])} 繳費</span>`;
+          }
+          return `
+            <div class="tx-item">
+              <div class="tx-left">
+                <div class="tx-icon">${t.categoryIcon || '📌'}</div>
+                <div class="tx-info">
+                  <div class="tx-title">${title}</div>
+                  <div class="tx-meta">
+                    <span>${escapeHtml(t.methodName)}</span>
+                    ${accBadge}
+                    ${dueBadge}
+                  </div>
                 </div>
               </div>
+              <div class="tx-right">
+                <div class="tx-amount">$${Number(t.amount).toLocaleString()}</div>
+                <button class="del-btn" onclick="deleteTransaction('${t.id}')">刪</button>
+              </div>
             </div>
-            <div class="tx-right">
-              <div class="tx-amount">$${Number(t.amount).toLocaleString()}</div>
-              <button class="del-btn" onclick="deleteTransaction('${t.id}')">刪</button>
+          `;
+        }).join('');
+
+        return `
+          <div class="day-card">
+            <div class="day-card-header">
+              <div class="day-date-label">
+                <span>${Number(mm)}/${Number(dd)}</span>
+                <span class="day-weekday">${weekday}</span>
+              </div>
+              <div class="day-total-label">當日 $${dayTotal.toLocaleString()}</div>
             </div>
+            <div>${rowsHtml}</div>
           </div>
         `;
       }).join('');
     }
 
+    // ==================== 分頁 2：帳戶、餘額修改與轉帳 ====================
+    function renderAccountsPage() {
+      const totalAssets = state.bankAccounts.reduce((s, b) => s + Number(b.balance), 0);
+      document.getElementById('totalAssetDisplay').textContent = `$${totalAssets.toLocaleString()}`;
+
+      // 帳戶餘額卡片列表
+      document.getElementById('bankAccountOverviewList').innerHTML = state.bankAccounts.map(b => {
+        const linkedNames = state.paymentMethods
+          .filter(m => m.linkedAccountId === b.id)
+          .map(m => m.name);
+        const linkedStr = linkedNames.length ? `連結：${linkedNames.join('、')}` : '尚未連結支付方式';
+
+        return `
+          <div class="bank-card">
+            <div style="min-width:0; padding-right:8px;">
+              <div class="bank-name">${escapeHtml(b.name)}</div>
+              <div class="bank-linked">${escapeHtml(linkedStr)}</div>
+            </div>
+            <div style="text-align:right; flex-shrink:0;">
+              <div class="bank-balance">$${Number(b.balance).toLocaleString()}</div>
+              <button class="mini-btn" style="margin-top:5px;" onclick="editAccountBalance('${b.id}')">修改餘額</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 轉帳下拉選單（保留目前選擇）
+      const fromSel = document.getElementById('transferFromSelect');
+      const toSel = document.getElementById('transferToSelect');
+      const prevFrom = fromSel.value;
+      const prevTo = toSel.value;
+
+      const optionsHtml = state.bankAccounts.map(b =>
+        `<option value="${b.id}">${escapeHtml(b.name)} ($${Number(b.balance).toLocaleString()})</option>`
+      ).join('');
+      fromSel.innerHTML = optionsHtml;
+      toSel.innerHTML = optionsHtml;
+
+      if (state.bankAccounts.some(b => b.id === prevFrom)) fromSel.value = prevFrom;
+      if (state.bankAccounts.some(b => b.id === prevTo)) {
+        toSel.value = prevTo;
+      } else if (state.bankAccounts.length > 1) {
+        toSel.value = state.bankAccounts[1].id;
+      }
+
+      renderCreditBills();
+      renderTransferLogs();
+    }
+
+    function editAccountBalance(bankId) {
+      const bank = getBankById(bankId);
+      if (!bank) return;
+      const input = prompt(`請輸入「${bank.name}」的最新正確餘額（元）：`, bank.balance);
+      if (input !== null && input.trim() !== '' && !isNaN(Number(input))) {
+        bank.balance = Math.round(Number(input));
+        saveState();
+        renderAll();
+        showToast(`已更新「${bank.name}」餘額為 $${bank.balance.toLocaleString()}`);
+      }
+    }
+
+    function executeTransfer() {
+      const fromId = document.getElementById('transferFromSelect').value;
+      const toId = document.getElementById('transferToSelect').value;
+      const amt = Math.round(Number(document.getElementById('transferAmountInput').value));
+      const dateStr = document.getElementById('transferDateInput').value || getTodayStr();
+      const note = document.getElementById('transferNoteInput').value.trim();
+
+      if (!fromId || !toId || fromId === toId) {
+        showToast('轉出與轉入帳戶不能相同');
+        return;
+      }
+      if (!amt || amt <= 0) {
+        showToast('請輸入大於 0 的轉帳金額');
+        return;
+      }
+
+      const fromBank = getBankById(fromId);
+      const toBank = getBankById(toId);
+      if (!fromBank || !toBank) return;
+
+      fromBank.balance -= amt;
+      toBank.balance += amt;
+
+      state.transfers.unshift({
+        id: 'tr_' + Date.now(),
+        date: dateStr,
+        fromAccountId: fromBank.id,
+        fromAccountName: fromBank.name,
+        toAccountId: toBank.id,
+        toAccountName: toBank.name,
+        amount: amt,
+        note: note
+      });
+
+      document.getElementById('transferAmountInput').value = '';
+      document.getElementById('transferNoteInput').value = '';
+      saveState();
+      renderAll();
+      showToast(`已轉帳 $${amt.toLocaleString()}：${fromBank.name} → ${toBank.name}`);
+    }
+
+    function deleteTransfer(trId) {
+      const tr = state.transfers.find(x => x.id === trId);
+      if (!tr) return;
+      if (!confirm(`確定撤銷這筆 $${tr.amount.toLocaleString()} 的轉帳？（雙方帳戶餘額將自動復原）`)) return;
+
+      const fromBank = getBankById(tr.fromAccountId);
+      const toBank = getBankById(tr.toAccountId);
+      if (fromBank) fromBank.balance += Number(tr.amount);
+      if (toBank) toBank.balance -= Number(tr.amount);
+
+      state.transfers = state.transfers.filter(x => x.id !== trId);
+      saveState();
+      renderAll();
+      showToast('已撤銷轉帳並復原餘額');
+    }
+
+    function renderTransferLogs() {
+      const container = document.getElementById('transferLogList');
+      if (!state.transfers.length) {
+        container.innerHTML = '<div style="font-size:13px; color:var(--muted); text-align:center; padding:10px 0;">尚無轉帳紀錄</div>';
+        return;
+      }
+      container.innerHTML = state.transfers.slice(0, 15).map(tr => `
+        <div class="tx-item">
+          <div class="tx-info">
+            <div class="tx-title">${escapeHtml(tr.fromAccountName)} → ${escapeHtml(tr.toAccountName)}</div>
+            <div class="tx-meta">
+              <span>${tr.date.replace(/-/g, '/')}</span>
+              ${tr.note ? `<span>· ${escapeHtml(tr.note)}</span>` : ''}
+            </div>
+          </div>
+          <div class="tx-right">
+            <div class="tx-amount">$${Number(tr.amount).toLocaleString()}</div>
+            <button class="del-btn" onclick="deleteTransfer('${tr.id}')">撤銷</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderCreditBills() {
+      const container = document.getElementById('creditBillList');
+      const todayStr = getTodayStr();
+      const billMap = {};
+
+      // 依「連結帳戶 + 繳費日」或「卡片 + 繳費日」彙整帳單
+      state.transactions.forEach(t => {
+        if (!t.dueDateStr) return;
+        const key = `${t.methodName}__${t.dueDateStr}`;
+        if (!billMap[key]) {
+          billMap[key] = {
+            key,
+            methodName: t.methodName,
+            linkedAccountId: t.linkedAccountId,
+            linkedAccountName: t.linkedAccountName || '未指定帳戶',
+            dueDateStr: t.dueDateStr,
+            closeDateStr: t.closeDateStr || '',
+            total: 0,
+            count: 0
+          };
+        }
+        billMap[key].total += Number(t.amount);
+        billMap[key].count += 1;
+      });
+
+      const cutoff = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
+      const bills = Object.values(billMap)
+        .filter(b => b.dueDateStr >= cutoff)
+        .sort((a, b) => a.dueDateStr.localeCompare(b.dueDateStr));
+
+      if (!bills.length) {
+        container.innerHTML = '<div style="font-size:13px; color:var(--muted); text-align:center; padding:12px 0;">目前無信用卡待繳帳單</div>';
+        return;
+      }
+
+      container.innerHTML = bills.map(b => {
+        const paidInfo = state.paidBills[b.key];
+        const isClosed = b.closeDateStr && todayStr > b.closeDateStr;
+
+        let statusHtml = isClosed
+          ? '<span class="status-billed">已結帳・待繳</span>'
+          : '<span class="status-unbilled">未結帳・累計中</span>';
+        let actionBtn = `<button class="mini-btn" onclick="payCreditBill('${escapeAttr(b.key)}', '${escapeAttr(b.linkedAccountId)}', ${b.total}, '${escapeAttr(b.methodName)}')">從${escapeHtml(b.linkedAccountName)}扣款繳清</button>`;
+
+        if (paidInfo) {
+          statusHtml = `<span class="status-paid">已繳清 ($${Number(paidInfo.amount).toLocaleString()})</span>`;
+          actionBtn = `<button class="del-btn" onclick="unpayCreditBill('${escapeAttr(b.key)}')">撤銷繳清</button>`;
+        }
+
+        return `
+          <div class="bill-card">
+            <div class="bill-top">
+              <span class="bill-card-name">${escapeHtml(b.methodName)}</span>
+              <span class="bill-amount">$${b.total.toLocaleString()}</span>
+            </div>
+            <div class="bill-sub" style="margin-bottom:8px;">
+              <span>繳費日：<strong>${b.dueDateStr.replace(/-/g, '/')}</strong>（${b.count} 筆・扣 ${escapeHtml(b.linkedAccountName)}）</span>
+              ${statusHtml}
+            </div>
+            <div style="text-align:right;">${actionBtn}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function payCreditBill(billKey, bankId, amount, methodName) {
+      const bank = getBankById(bankId);
+      if (!bank) {
+        showToast('找不到對應扣款帳戶，請手動調整餘額');
+        return;
+      }
+      if (!confirm(`確認從「${bank.name}」扣除 $${amount.toLocaleString()} 繳清 ${methodName} 本期帳單？`)) return;
+
+      bank.balance -= amount;
+      state.paidBills[billKey] = { amount, bankId: bank.id, paidDate: getTodayStr() };
+      saveState();
+      renderAll();
+      showToast(`已從「${bank.name}」扣款 $${amount.toLocaleString()}`);
+    }
+
+    function unpayCreditBill(billKey) {
+      const info = state.paidBills[billKey];
+      if (!info) return;
+      if (!confirm(`確定撤銷繳清紀錄並退回 $${Number(info.amount).toLocaleString()} 至原帳戶？`)) return;
+
+      const bank = getBankById(info.bankId);
+      if (bank) bank.balance += Number(info.amount);
+      delete state.paidBills[billKey];
+      saveState();
+      renderAll();
+      showToast('已撤銷繳清並退回餘額');
+    }
+
+    // ==================== 分頁 3：統計 ====================
     function renderStatsPage() {
       const monthTxs = getMonthTransactions(viewYear, viewMonth);
       renderDonutChart(monthTxs);
-      renderCreditBills();
-      renderAccountBars(monthTxs);
+      renderBarList('methodSummaryList', monthTxs, t => t.methodName);
+      renderBarList('bankSpendSummaryList', monthTxs, t => t.linkedAccountName || '未指定');
     }
 
     function renderDonutChart(monthTxs) {
@@ -1238,68 +1713,19 @@
       }).join('');
     }
 
-    function renderCreditBills() {
-      const container = document.getElementById('creditBillList');
-      const todayStr = getTodayStr();
-      const billMap = {};
-
-      state.transactions.forEach(t => {
-        if (!t.dueDateStr) return;
-        const key = `${t.accountName}__${t.dueDateStr}`;
-        if (!billMap[key]) {
-          billMap[key] = {
-            accountName: t.accountName,
-            dueDateStr: t.dueDateStr,
-            closeDateStr: t.closeDateStr || '',
-            total: 0,
-            count: 0
-          };
-        }
-        billMap[key].total += Number(t.amount);
-        billMap[key].count += 1;
-      });
-
-      const cutoff = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
-      const bills = Object.values(billMap)
-        .filter(b => b.dueDateStr >= cutoff)
-        .sort((a, b) => a.dueDateStr.localeCompare(b.dueDateStr));
-
-      if (!bills.length) {
-        container.innerHTML = '<div style="font-size:13px; color:var(--muted); text-align:center; padding:12px 0;">目前無待繳信用卡帳單紀錄</div>';
-        return;
-      }
-
-      container.innerHTML = bills.map(b => {
-        const isClosed = b.closeDateStr && todayStr > b.closeDateStr;
-        const statusHtml = isClosed
-          ? '<span class="status-billed">已結帳・待繳費</span>'
-          : '<span class="status-unbilled">未結帳・累計中</span>';
-
-        return `
-          <div class="bill-card">
-            <div class="bill-top">
-              <span class="bill-card-name">${escapeHtml(b.accountName)}</span>
-              <span class="bill-amount">$${b.total.toLocaleString()}</span>
-            </div>
-            <div class="bill-sub">
-              <span>繳費日：<strong>${b.dueDateStr.replace(/-/g, '/')}</strong>（${b.count} 筆）</span>
-              ${statusHtml}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderAccountBars(monthTxs) {
-      const container = document.getElementById('accountSummaryList');
+    function renderBarList(containerId, monthTxs, keyFn) {
+      const container = document.getElementById(containerId);
       const total = monthTxs.reduce((s, t) => s + Number(t.amount), 0);
       const map = {};
-      state.accounts.forEach(a => map[a.name] = 0);
       monthTxs.forEach(t => {
-        map[t.accountName] = (map[t.accountName] || 0) + Number(t.amount);
+        const k = keyFn(t);
+        map[k] = (map[k] || 0) + Number(t.amount);
       });
-
       const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
+      if (!entries.length) {
+        container.innerHTML = '<div style="font-size:13px; color:var(--muted); text-align:center; padding:8px 0;">本月尚無消費紀錄</div>';
+        return;
+      }
       container.innerHTML = entries.map(([name, amt]) => {
         const pct = total > 0 ? Math.round((amt / total) * 100) : 0;
         return `
@@ -1316,27 +1742,49 @@
       }).join('');
     }
 
+    // ==================== 分頁 4：管理與備份 ====================
     function renderManagePage() {
-      document.getElementById('manageAccountList').innerHTML = state.accounts.map(a => {
-        const info = a.type === 'credit'
-          ? `信用卡｜每月 ${a.statementDay} 日結帳 / ${a.dueDay} 日繳費`
-          : '現金 / 金融卡（即時扣款）';
+      // 1. 資金帳戶管理
+      document.getElementById('manageBankList').innerHTML = state.bankAccounts.map(b => `
+        <div class="manage-item">
+          <div>
+            <div style="font-weight:700;">${escapeHtml(b.name)}</div>
+            <div style="font-size:12px; color:var(--muted);">目前餘額：$${Number(b.balance).toLocaleString()}</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="mini-btn" onclick="editAccountBalance('${b.id}')">改餘額</button>
+            <button class="del-btn" onclick="deleteBankAccount('${b.id}')">刪</button>
+          </div>
+        </div>
+      `).join('');
+
+      // 2. 扣款方式 / 信用卡管理
+      document.getElementById('manageMethodList').innerHTML = state.paymentMethods.map(m => {
+        const bank = getBankById(m.linkedAccountId);
+        const bankName = bank ? bank.name : '未指定';
+        const info = m.type === 'credit'
+          ? `信用卡｜扣 ${bankName}｜${m.statementDay}日結 / ${m.dueDay}日繳`
+          : `即時扣款｜扣 ${bankName}`;
         return `
           <div class="manage-item">
             <div>
-              <div style="font-weight:700;">${escapeHtml(a.name)}</div>
-              <div style="font-size:12px; color:var(--muted);">${info}</div>
+              <div style="font-weight:700;">${escapeHtml(m.name)}</div>
+              <div style="font-size:12px; color:var(--muted);">${escapeHtml(info)}</div>
             </div>
-            <button class="del-btn" onclick="deleteAccount('${a.id}')">刪除</button>
+            <button class="del-btn" onclick="deletePaymentMethod('${m.id}')">刪除</button>
           </div>
         `;
       }).join('');
 
+      document.getElementById('newMethodLinkedBank').innerHTML = state.bankAccounts
+        .map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
+
+      // 3. 快記清單
       document.getElementById('managePresetList').innerHTML = state.presets.map(p => {
-        const acc = state.accounts.find(a => a.id === p.accountId);
+        const m = state.paymentMethods.find(x => x.id === p.methodId);
         return `
           <div class="manage-item">
-            <span><strong>${escapeHtml(p.name)}</strong> · $${p.amount} <span style="color:var(--muted); font-size:12px;">(${acc ? escapeHtml(acc.name) : ''})</span></span>
+            <span><strong>${escapeHtml(p.name)}</strong> · $${p.amount} <span style="color:var(--muted); font-size:12px;">(預設：${m ? escapeHtml(m.name) : ''})</span></span>
             <button class="del-btn" onclick="deletePreset('${p.id}')">刪除</button>
           </div>
         `;
@@ -1344,9 +1792,10 @@
 
       document.getElementById('newPresetCat').innerHTML = state.categories
         .map(c => `<option value="${c.id}">${c.icon} ${escapeHtml(c.name)}</option>`).join('');
-      document.getElementById('newPresetAcc').innerHTML = state.accounts
-        .map(a => `<option value="${a.id}">${escapeHtml(a.name)}</option>`).join('');
+      document.getElementById('newPresetMethod').innerHTML = state.paymentMethods
+        .map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
 
+      // 4. 分類清單
       document.getElementById('manageCatList').innerHTML = state.categories.map(c => `
         <div class="manage-item">
           <span>${c.icon} <strong>${escapeHtml(c.name)}</strong></span>
@@ -1355,15 +1804,40 @@
       `).join('');
     }
 
+    function addBankAccount() {
+      const name = document.getElementById('newBankName').value.trim();
+      const bal = Math.round(Number(document.getElementById('newBankBalance').value) || 0);
+      if (!name) { showToast('請輸入帳戶名稱'); return; }
+      state.bankAccounts.push({ id: 'ba_' + Date.now(), name, balance: bal });
+      document.getElementById('newBankName').value = '';
+      document.getElementById('newBankBalance').value = '';
+      saveState();
+      renderAll();
+      showToast(`已新增帳戶「${name}」`);
+    }
+
+    function deleteBankAccount(id) {
+      if (state.bankAccounts.length <= 1) { showToast('至少需保留一個帳戶'); return; }
+      const inUse = state.paymentMethods.filter(m => m.linkedAccountId === id);
+      const warn = inUse.length
+        ? `目前有 ${inUse.map(x => x.name).join('、')} 連結到此帳戶，確定刪除嗎？`
+        : '確定刪除此帳戶？';
+      if (!confirm(warn)) return;
+      state.bankAccounts = state.bankAccounts.filter(b => b.id !== id);
+      saveState();
+      renderAll();
+      showToast('已刪除帳戶');
+    }
+
     function toggleCreditFields() {
-      const isCredit = document.getElementById('newAccType').value === 'credit';
+      const isCredit = document.getElementById('newMethodType').value === 'credit';
       document.getElementById('creditDateFields').style.display = isCredit ? 'grid' : 'none';
       document.getElementById('rulePreviewHint').style.display = isCredit ? 'block' : 'none';
     }
 
     function updateRuleHint() {
-      const s = Math.min(31, Math.max(1, Number(document.getElementById('newAccCloseDay').value) || 20));
-      const d = Math.min(31, Math.max(1, Number(document.getElementById('newAccDueDay').value) || 5));
+      const s = Math.min(31, Math.max(1, Number(document.getElementById('newMethodCloseDay').value) || 20));
+      const d = Math.min(31, Math.max(1, Number(document.getElementById('newMethodDueDay').value) || 5));
       const sameMonth = d > s;
       const dueM1 = sameMonth ? '12' : '1';
       const dueM2 = sameMonth ? '1' : '2';
@@ -1373,38 +1847,37 @@
         `範例：12/${s} 刷卡 → ${dueM1}/${d} 繳費；${nextMonth}/${nextDay} 刷卡 → ${dueM2}/${d} 繳費`;
     }
 
-    function addAccount() {
-      const name = document.getElementById('newAccName').value.trim();
-      const type = document.getElementById('newAccType').value;
-      if (!name) { showToast('請輸入帳戶或卡片名稱'); return; }
+    function addPaymentMethod() {
+      const name = document.getElementById('newMethodName').value.trim();
+      const type = document.getElementById('newMethodType').value;
+      const linkedAccountId = document.getElementById('newMethodLinkedBank').value;
+      if (!name) { showToast('請輸入卡片或支付方式名稱'); return; }
 
       let statementDay = null, dueDay = null;
       if (type === 'credit') {
-        statementDay = Math.min(31, Math.max(1, Number(document.getElementById('newAccCloseDay').value) || 20));
-        dueDay = Math.min(31, Math.max(1, Number(document.getElementById('newAccDueDay').value) || 5));
+        statementDay = Math.min(31, Math.max(1, Number(document.getElementById('newMethodCloseDay').value) || 20));
+        dueDay = Math.min(31, Math.max(1, Number(document.getElementById('newMethodDueDay').value) || 5));
       }
 
-      state.accounts.push({
-        id: 'acc_' + Date.now(),
+      state.paymentMethods.push({
+        id: 'pm_' + Date.now(),
         name,
         type,
+        linkedAccountId,
         statementDay,
         dueDay
       });
 
-      document.getElementById('newAccName').value = '';
+      document.getElementById('newMethodName').value = '';
       saveState();
       renderAll();
       showToast(`已新增「${name}」`);
     }
 
-    function deleteAccount(id) {
-      if (state.accounts.length <= 1) {
-        showToast('至少需保留一個支付方式');
-        return;
-      }
+    function deletePaymentMethod(id) {
+      if (state.paymentMethods.length <= 1) { showToast('至少需保留一種支付方式'); return; }
       if (!confirm('刪除後不影響既有歷史帳目，確定刪除？')) return;
-      state.accounts = state.accounts.filter(a => a.id !== id);
+      state.paymentMethods = state.paymentMethods.filter(m => m.id !== id);
       saveState();
       renderAll();
       showToast('已刪除支付方式');
@@ -1414,17 +1887,15 @@
       const name = document.getElementById('newPresetName').value.trim();
       const amount = Number(document.getElementById('newPresetAmount').value);
       const categoryId = document.getElementById('newPresetCat').value;
-      const accountId = document.getElementById('newPresetAcc').value;
-      if (!name || !amount || amount <= 0) {
-        showToast('請輸入快記名稱與金額');
-        return;
-      }
+      const methodId = document.getElementById('newPresetMethod').value;
+      if (!name || !amount || amount <= 0) { showToast('請輸入快記名稱與金額'); return; }
+
       state.presets.push({
         id: 'p_' + Date.now(),
         name,
         amount: Math.round(amount),
         categoryId,
-        accountId
+        methodId
       });
       document.getElementById('newPresetName').value = '';
       document.getElementById('newPresetAmount').value = '';
@@ -1454,21 +1925,20 @@
     }
 
     function deleteCategory(id) {
-      if (state.categories.length <= 1) {
-        showToast('至少需保留一個分類');
-        return;
-      }
+      if (state.categories.length <= 1) { showToast('至少需保留一個分類'); return; }
       state.categories = state.categories.filter(c => c.id !== id);
       saveState();
       renderAll();
     }
 
+    // ==================== 匯出與還原 ====================
     function exportCSV() {
-      const header = ['消費日期', '分類', '支付方式', '預計結帳日', '預計繳費日', '金額', '備註'];
+      const header = ['消費日期', '分類', '扣款方式', '連結扣款帳戶', '預計結帳日', '預計繳費日', '金額', '備註'];
       const rows = state.transactions.map(t => [
         t.date,
         t.categoryName,
-        t.accountName,
+        t.methodName,
+        t.linkedAccountName || '',
         t.closeDateStr || '',
         t.dueDateStr || '',
         t.amount,
@@ -1493,7 +1963,7 @@
       reader.onload = function(e) {
         try {
           const data = JSON.parse(e.target.result);
-          if (!Array.isArray(data.transactions) || !Array.isArray(data.accounts)) {
+          if (!Array.isArray(data.transactions) || !Array.isArray(data.bankAccounts)) {
             throw new Error('格式不符');
           }
           state = { ...JSON.parse(JSON.stringify(defaultState)), ...data };
@@ -1526,6 +1996,7 @@
       document.getElementById('page-' + tabName).classList.add('active');
       btnEl.classList.add('active');
       if (tabName === 'stats') renderStatsPage();
+      if (tabName === 'accounts') renderAccountsPage();
     }
 
     function escapeHtml(str) {
@@ -1536,7 +2007,11 @@
         .replace(/"/g, '&quot;');
     }
 
-    // 自動生成高解析度 PNG 給 iOS「加入主畫面」使用
+    function escapeAttr(str) {
+      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    // 自動生成 iOS 桌面圖示
     (function generateAppleIcon() {
       try {
         const c = document.createElement('canvas');
@@ -1557,14 +2032,15 @@
       } catch (e) {}
     })();
 
-    // 註冊獨立離線 Service Worker
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
 
-    document.getElementById('dateInput').value = getTodayStr();
+    const todayStr = getTodayStr();
+    document.getElementById('dateInput').value = todayStr;
+    document.getElementById('transferDateInput').value = todayStr;
     renderAll();
   </script>
 </body>
