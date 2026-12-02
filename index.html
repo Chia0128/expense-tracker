@@ -385,7 +385,7 @@
           <div id="categoryChips" class="chip-group"></div>
 
           <div id="expenseMethodBlock">
-            <label class="field-label">扣款方式 / 信用卡</label>
+            <label class="field-label">扣款方式 / 卡片管理</label>
             <div id="methodChips" class="chip-group"></div>
             <div id="methodPreviewBox" class="due-preview" style="display:none;">
               <div id="methodLinkedText"></div>
@@ -667,7 +667,7 @@
           <div class="menu-item-left">
             <div class="menu-item-icon">💳</div>
             <div>
-              <div class="menu-item-title">扣款方式 / 信用卡</div>
+              <div class="menu-item-title">扣款方式 / 卡片管理</div>
               <div class="menu-item-desc">設定連結帳戶、每月結帳與繳費日</div>
             </div>
           </div>
@@ -784,7 +784,7 @@
 
       <div id="subview-methods" class="manage-subview">
         <div class="section-card" style="margin-top:0;">
-          <div class="section-title"><span>💳 扣款方式 / 信用卡管理</span></div>
+          <div class="section-title"><span>💳 扣款方式 / 卡片管理</span></div>
           <div id="manageMethodList"></div>
           <div id="methodFormBox" class="inline-form">
             <div id="methodFormTitle" style="font-size:13px; font-weight:700;">＋ 新增支付方式或信用卡</div>
@@ -2865,7 +2865,7 @@
     // ==================== 分頁 4：管理選單與子頁面 ====================
     const SUBVIEW_TITLES = {
       themes: '🎨 主題顏色', savings: '💰 設定一鍵存錢', banks: '🏦 資金帳戶與子帳戶',
-      methods: '💳 扣款方式 / 信用卡', presets: '⚡ 常用快記按鈕', categories: '🏷️ 收支分類管理', backup: '💾 本機資料備份與還原'
+      methods: '💳 扣款方式 / 卡片管理', presets: '⚡ 常用快記按鈕', categories: '🏷️ 收支分類管理', backup: '💾 本機資料備份與還原'
     };
 
     function openManageSubView(key) {
@@ -3134,7 +3134,7 @@
       saveState(); renderAll(); showToast('已刪除帳戶');
     }
 
-    // ---- 扣款方式 / 信用卡 CRUD ----
+    // ---- 扣款方式 / 卡片管理 CRUD ----
     function toggleCreditFields() {
       const isCredit = document.getElementById('newMethodType').value === 'credit';
       document.getElementById('creditDateFields').style.display = isCredit ? 'grid' : 'none';
