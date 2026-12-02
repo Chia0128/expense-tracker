@@ -562,29 +562,64 @@
       flex-shrink: 0;
     }
 
-    /* 一鍵存錢卡片樣式 */
+    /* 一鍵存錢卡片樣式（支援單筆存入 + 全部一鍵存入） */
     .save-plan-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 8px 10px;
+      padding: 10px 11px;
       background: var(--primary-light);
-      border-radius: 10px;
-      margin-bottom: 6px;
+      border: 1px solid var(--border);
+      border-radius: calc(var(--radius) - 6px);
+      margin-bottom: 7px;
       font-size: 13px;
+      gap: 8px;
     }
-    .save-plan-target {
+    .save-plan-left {
+      min-width: 0;
+      flex: 1;
+    }
+    .save-plan-flow {
       font-weight: 700;
       color: var(--text);
+      line-height: 1.35;
+      word-break: break-word;
+    }
+    .save-plan-arrow {
+      color: var(--primary-dark);
+      font-weight: 800;
+      margin: 0 3px;
     }
     .save-plan-note {
-      font-size: 11px;
+      font-size: 11.5px;
       color: var(--muted);
+      margin-top: 2px;
+    }
+    .save-plan-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
     }
     .save-plan-amt {
       font-weight: 800;
       color: var(--primary-dark);
       font-size: 14px;
+    }
+    .save-single-btn {
+      background: var(--card);
+      color: var(--primary-dark);
+      border: 1.5px solid var(--primary-dark);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .save-single-btn:active {
+      background: var(--primary-dark);
+      color: #fff;
     }
 
     /* 帳戶與子帳戶卡片 */
@@ -1076,26 +1111,21 @@
         <div class="summary-label">所有帳戶與子帳戶總餘額</div>
         <div class="summary-amount" id="totalAssetDisplay">$0</div>
         <div style="font-size:12px; color:var(--muted); margin-top:6px;">
-          發薪日可使用下方「一鍵存錢」自動分配至各存錢帳戶或子帳戶。
+          可針對單一存錢項目按「存入」，或發薪時直接按「全部一鍵存入」。
         </div>
       </div>
 
-      <!-- 一鍵存錢（發薪日自動分配） -->
+      <!-- 一鍵存錢（單筆存入 + 全部一鍵存入） -->
       <div class="section-card">
         <div class="section-title">
           <span>💰 一鍵存錢（發薪分配）</span>
-          <button type="button" class="budget-edit-btn" onclick="goToSavingsManage()">設定分配規則</button>
-        </div>
-
-        <div style="margin-bottom:10px;">
-          <label class="field-label">扣款 / 資金來源</label>
-          <select id="savingsSourceSelect" onchange="saveSavingsSourcePreference()"></select>
+          <button type="button" class="budget-edit-btn" onclick="goToSavingsManage()">編輯規則</button>
         </div>
 
         <div id="savingsPlanPreviewList"></div>
 
-        <button id="executeSavingsBtn" class="btn-primary" style="margin-top:8px;" onclick="executeOneClickSavings()">
-          ✨ 一鍵執行存錢 ($0)
+        <button id="executeSavingsBtn" class="btn-primary" style="margin-top:8px;" onclick="executeAllSavings()">
+          ✨ 全部一鍵存入 ($0)
         </button>
       </div>
 
@@ -1205,18 +1235,22 @@
         <div id="themeSelectorGrid" class="theme-grid"></div>
       </div>
 
-      <!-- 1. 一鍵存錢分配規則管理 -->
+      <!-- 1. 一鍵存錢分配規則管理（逐一設定資金來源與目標帳戶） -->
       <div id="savingsManageSection" class="section-card">
         <div class="section-title"><span>💰 一鍵存錢分配規則</span></div>
         <div id="manageSavingsList"></div>
         <div id="savingsFormBox" class="inline-form">
           <div id="savingsFormTitle" style="font-size:13px; font-weight:700;">＋ 新增存錢分配項目</div>
           <div>
+            <label class="field-label">扣款 / 資金來源</label>
+            <select id="newSavingsSourceSelect"></select>
+          </div>
+          <div>
             <label class="field-label">存入目標帳戶 / 子帳戶</label>
             <select id="newSavingsAccountSelect"></select>
           </div>
           <div class="row-2">
-            <input type="number" id="newSavingsAmount" inputmode="numeric" placeholder="每月存入金額 ($)" />
+            <input type="number" id="newSavingsAmount" inputmode="numeric" placeholder="存入金額 ($)" />
             <input type="text" id="newSavingsNote" placeholder="備註 (如：發薪定存)" />
           </div>
           <div class="form-btn-row">
@@ -1359,7 +1393,6 @@
   <script>
     const STORAGE_KEY = 'offline_expense_app_v2';
 
-    // ==================== 5 組內建網頁配色組合 ====================
     const THEMES = [
       {
         id: 'indigo',
@@ -1519,10 +1552,9 @@
         { id: 'p_3', name: '健康餐盒', amount: 120, categoryId: 'cat_food', methodId: 'pm_ctbc_lp' },
         { id: 'p_4', name: '飲料', amount: 50, categoryId: 'cat_food', methodId: 'pm_ts_rc' }
       ],
-      savingsSourceId: 'EXTERNAL_SALARY',
       savingsPlan: [
-        { id: 'sp_1', targetAccountId: 'ba_taishin', amount: 5000, note: '發薪定期儲蓄' },
-        { id: 'sp_2', targetAccountId: 'ba_huanan', amount: 3000, note: '預備金存入' }
+        { id: 'sp_1', sourceAccountId: 'EXTERNAL_SALARY', targetAccountId: 'ba_taishin', amount: 5000, note: '發薪定期儲蓄' },
+        { id: 'sp_2', sourceAccountId: 'EXTERNAL_SALARY', targetAccountId: 'ba_huanan', amount: 3000, note: '預備金存入' }
       ],
       transactions: [],
       transfers: [],
@@ -1567,6 +1599,10 @@
         merged.bankAccounts = merged.bankAccounts.map(b => ({
           ...b,
           parentId: b.parentId || null
+        }));
+        merged.savingsPlan = merged.savingsPlan.map(r => ({
+          ...r,
+          sourceAccountId: r.sourceAccountId || parsed.savingsSourceId || 'EXTERNAL_SALARY'
         }));
         merged.transactions = merged.transactions.map(t => ({
           ...t,
@@ -1673,6 +1709,14 @@
         if (parent) return `${parent.name} / ${bank.name}`;
       }
       return bank.name;
+    }
+
+    function getSavingsSourceLabel(sourceAccountId) {
+      if (!sourceAccountId || sourceAccountId === 'EXTERNAL_SALARY') {
+        return '薪資入帳';
+      }
+      const b = getBankById(sourceAccountId);
+      return b ? getFullBankName(b) : '（來源帳戶已刪除）';
     }
 
     function getHierarchicalBankAccounts() {
@@ -2252,38 +2296,43 @@
 
       const allBanks = getHierarchicalBankAccounts();
 
-      // 1. 一鍵存錢區塊渲染
-      const sourceSel = document.getElementById('savingsSourceSelect');
-      sourceSel.innerHTML =
-        `<option value="EXTERNAL_SALARY">💵 外部薪資直接入帳（不扣現有帳戶餘額）</option>` +
-        allBanks.map(b =>
-          `<option value="${b.id}">🏦 從「${escapeHtml(getFullBankName(b))}」轉出分配 ($${Number(b.balance).toLocaleString()})</option>`
-        ).join('');
-      if (state.savingsSourceId && (state.savingsSourceId === 'EXTERNAL_SALARY' || allBanks.some(b => b.id === state.savingsSourceId))) {
-        sourceSel.value = state.savingsSourceId;
-      }
-
+      // 1. 一鍵存錢區塊渲染（逐一顯示來源 ➔ 目標、單筆存入按鈕 + 底部全部一鍵存入）
       const validRules = (state.savingsPlan || []).filter(r => getBankById(r.targetAccountId) && Number(r.amount) > 0);
-      const planTotal = validRules.reduce((s, r) => s + Number(r.amount), 0);
       const previewContainer = document.getElementById('savingsPlanPreviewList');
 
       if (!validRules.length) {
-        previewContainer.innerHTML = '<div style="font-size:13px; color:var(--muted); text-align:center; padding:8px 0;">尚未設定存錢分配項目，請點右上角「設定分配規則」</div>';
+        previewContainer.innerHTML = '<div style="font-size:13px; color:var(--muted); text-align:center; padding:8px 0;">尚未設定存錢分配項目，請點右上角「編輯規則」</div>';
       } else {
         previewContainer.innerHTML = validRules.map(r => {
-          const b = getBankById(r.targetAccountId);
+          const srcLabel = getSavingsSourceLabel(r.sourceAccountId);
+          const tgtBank = getBankById(r.targetAccountId);
+          const tgtLabel = getFullBankName(tgtBank);
           return `
             <div class="save-plan-row">
-              <div>
-                <div class="save-plan-target">${escapeHtml(getFullBankName(b))}</div>
+              <div class="save-plan-left">
+                <div class="save-plan-flow">
+                  <span>${escapeHtml(srcLabel)}</span>
+                  <span class="save-plan-arrow">➔</span>
+                  <span>${escapeHtml(tgtLabel)}</span>
+                </div>
                 ${r.note ? `<div class="save-plan-note">${escapeHtml(r.note)}</div>` : ''}
               </div>
-              <div class="save-plan-amt">+$${Number(r.amount).toLocaleString()}</div>
+              <div class="save-plan-right">
+                <div class="save-plan-amt">+$${Number(r.amount).toLocaleString()}</div>
+                <button type="button" class="save-single-btn" onclick="executeSingleSavings('${r.id}')">存入</button>
+              </div>
             </div>
           `;
         }).join('');
       }
-      document.getElementById('executeSavingsBtn').textContent = `✨ 一鍵執行存錢 ($${planTotal.toLocaleString()})`;
+
+      const executableRules = validRules.filter(r => {
+        const srcId = r.sourceAccountId || 'EXTERNAL_SALARY';
+        if (srcId === 'EXTERNAL_SALARY') return true;
+        return Boolean(getBankById(srcId)) && srcId !== r.targetAccountId;
+      });
+      const planTotal = executableRules.reduce((s, r) => s + Math.round(Number(r.amount)), 0);
+      document.getElementById('executeSavingsBtn').textContent = `✨ 全部一鍵存入 ($${planTotal.toLocaleString()})`;
 
       // 2. 主帳戶與子帳戶階層卡片
       const topAccounts = state.bankAccounts.filter(b => !b.parentId);
@@ -2373,11 +2422,6 @@
       renderTransferLogs();
     }
 
-    function saveSavingsSourcePreference() {
-      state.savingsSourceId = document.getElementById('savingsSourceSelect').value;
-      saveState();
-    }
-
     function goToSavingsManage() {
       const manageNavBtn = document.getElementById('nav-manage');
       switchTab('manage', manageNavBtn);
@@ -2387,42 +2431,99 @@
       }, 60);
     }
 
-    function executeOneClickSavings() {
+    // 執行單筆存錢項目
+    function executeSingleSavings(ruleId) {
+      const r = (state.savingsPlan || []).find(x => x.id === ruleId);
+      if (!r) return;
+
+      const amt = Math.round(Number(r.amount));
+      if (!amt || amt <= 0) {
+        showToast('金額必須大於 0');
+        return;
+      }
+
+      const targetBank = getBankById(r.targetAccountId);
+      if (!targetBank) {
+        showToast('找不到存入目標帳戶，請先編輯規則');
+        return;
+      }
+
+      const sourceId = r.sourceAccountId || 'EXTERNAL_SALARY';
+      const isExternal = sourceId === 'EXTERNAL_SALARY';
+      const sourceBank = isExternal ? null : getBankById(sourceId);
+
+      if (!isExternal && !sourceBank) {
+        showToast('找不到指定的扣款來源帳戶，請先編輯規則');
+        return;
+      }
+      if (!isExternal && sourceId === r.targetAccountId) {
+        showToast('扣款來源與存入目標相同，無需轉帳');
+        return;
+      }
+
+      if (!isExternal && sourceBank) {
+        sourceBank.balance -= amt;
+      }
+      targetBank.balance += amt;
+
+      const srcName = isExternal ? '薪資入帳' : getFullBankName(sourceBank);
+      const tgtName = getFullBankName(targetBank);
+
+      state.transfers.unshift({
+        id: 'tr_' + Date.now(),
+        date: getTodayStr(),
+        fromAccountId: isExternal ? 'EXTERNAL_SALARY' : sourceBank.id,
+        fromAccountName: srcName,
+        toAccountId: targetBank.id,
+        toAccountName: tgtName,
+        amount: amt,
+        note: r.note ? `一鍵存錢・${r.note}` : '一鍵存錢'
+      });
+
+      saveState();
+      renderAll();
+      showToast(`已存入 $${amt.toLocaleString()}：${srcName} ➔ ${tgtName}`);
+    }
+
+    // 執行全部一鍵存入
+    function executeAllSavings() {
       const validRules = (state.savingsPlan || []).filter(r => getBankById(r.targetAccountId) && Number(r.amount) > 0);
       if (!validRules.length) {
         showToast('請先在「管理」設定存錢分配項目');
         return;
       }
 
-      const sourceId = document.getElementById('savingsSourceSelect').value || 'EXTERNAL_SALARY';
-      const isExternal = sourceId === 'EXTERNAL_SALARY';
-      const sourceBank = isExternal ? null : getBankById(sourceId);
+      const executableRules = validRules.filter(r => {
+        const srcId = r.sourceAccountId || 'EXTERNAL_SALARY';
+        if (srcId === 'EXTERNAL_SALARY') return true;
+        return Boolean(getBankById(srcId)) && srcId !== r.targetAccountId;
+      });
 
-      if (!isExternal && !sourceBank) {
-        showToast('找不到指定的轉出帳戶');
+      if (!executableRules.length) {
+        showToast('沒有可執行的有效存錢項目（請檢查來源與目標帳戶）');
         return;
       }
 
-      // 檢查是否有「自己轉給自己」的項目
-      const effectiveRules = validRules.filter(r => isExternal || r.targetAccountId !== sourceId);
-      if (!effectiveRules.length) {
-        showToast('目標帳戶與轉出帳戶相同，無需轉帳');
-        return;
-      }
+      const totalAmt = executableRules.reduce((s, r) => s + Math.round(Number(r.amount)), 0);
+      const detailLines = executableRules.map(r => {
+        const srcLabel = getSavingsSourceLabel(r.sourceAccountId);
+        const tgtLabel = getFullBankName(getBankById(r.targetAccountId));
+        return `・${srcLabel} ➔ ${tgtLabel}：+$${Math.round(Number(r.amount)).toLocaleString()}`;
+      }).join('\n');
 
-      const totalAmt = effectiveRules.reduce((s, r) => s + Math.round(Number(r.amount)), 0);
-      const sourceLabel = isExternal ? '外部薪資直接入帳' : `從「${getFullBankName(sourceBank)}」轉出`;
-      const detailLines = effectiveRules.map(r => `・${getFullBankName(getBankById(r.targetAccountId))}：+$${Math.round(Number(r.amount)).toLocaleString()}`).join('\n');
-
-      if (!confirm(`確認執行一鍵存錢？（${sourceLabel}，合計 $${totalAmt.toLocaleString()}）\n\n${detailLines}`)) {
+      if (!confirm(`確認執行「全部一鍵存入」？（共 ${executableRules.length} 筆，合計 $${totalAmt.toLocaleString()}）\n\n${detailLines}`)) {
         return;
       }
 
       const today = getTodayStr();
-      effectiveRules.forEach((r, idx) => {
+      executableRules.forEach((r, idx) => {
         const amt = Math.round(Number(r.amount));
         const targetBank = getBankById(r.targetAccountId);
         if (!targetBank) return;
+
+        const sourceId = r.sourceAccountId || 'EXTERNAL_SALARY';
+        const isExternal = sourceId === 'EXTERNAL_SALARY';
+        const sourceBank = isExternal ? null : getBankById(sourceId);
 
         if (!isExternal && sourceBank) {
           sourceBank.balance -= amt;
@@ -2443,7 +2544,7 @@
 
       saveState();
       renderAll();
-      showToast(`✨ 已完成一鍵存錢，共存入 $${totalAmt.toLocaleString()}！`);
+      showToast(`✨ 已完成全部存錢，共 ${executableRules.length} 筆（$${totalAmt.toLocaleString()}）！`);
     }
 
     // ==================== 財產趨勢圖 ====================
@@ -2722,7 +2823,7 @@
     function deleteTransfer(trId) {
       const tr = state.transfers.find(x => x.id === trId);
       if (!tr) return;
-      if (!confirm(`確定撤銷這筆 $${tr.amount.toLocaleString()} 的轉帳？（相關帳戶餘額將自動復原）`)) return;
+      if (!confirm(`確定撤銷這筆 $${tr.amount.toLocaleString()} 的紀錄？（相關帳戶餘額將自動復原）`)) return;
 
       if (tr.fromAccountId && tr.fromAccountId !== 'EXTERNAL_SALARY') {
         const fromBank = getBankById(tr.fromAccountId);
@@ -2971,6 +3072,7 @@
 
     // ==================== 分頁 4：管理（配色、存錢規則、帳戶、扣款方式、快記、分類） ====================
     function renderManagePage() {
+      const prevSavingsSource = document.getElementById('newSavingsSourceSelect').value;
       const prevSavingsAcc = document.getElementById('newSavingsAccountSelect').value;
       const prevBankParent = document.getElementById('newBankParentSelect').value;
       const prevMethodBank = document.getElementById('newMethodLinkedBank').value;
@@ -2994,15 +3096,16 @@
 
       const allBanks = getHierarchicalBankAccounts();
 
-      // 1. 一鍵存錢分配規則管理
+      // 1. 一鍵存錢分配規則管理（顯示 來源 ➔ 目標）
       document.getElementById('manageSavingsList').innerHTML = (state.savingsPlan || []).map(r => {
+        const srcLabel = getSavingsSourceLabel(r.sourceAccountId);
         const b = getBankById(r.targetAccountId);
-        const bName = b ? getFullBankName(b) : '（帳戶已刪除）';
+        const bName = b ? getFullBankName(b) : '（目標帳戶已刪除）';
         const isEditing = r.id === editingSavingsId;
         return `
           <div class="manage-item ${isEditing ? 'editing-item' : ''}">
             <div style="min-width:0;">
-              <div style="font-weight:700;">${escapeHtml(bName)} · +$${Number(r.amount).toLocaleString()}</div>
+              <div style="font-weight:700;">${escapeHtml(srcLabel)} ➔ ${escapeHtml(bName)} · +$${Number(r.amount).toLocaleString()}</div>
               ${r.note ? `<div style="font-size:12px; color:var(--muted);">${escapeHtml(r.note)}</div>` : ''}
             </div>
             <div class="btn-group-inline">
@@ -3012,6 +3115,15 @@
           </div>
         `;
       }).join('');
+
+      document.getElementById('newSavingsSourceSelect').innerHTML =
+        `<option value="EXTERNAL_SALARY">💵 外部薪資直接入帳（不扣現有帳戶餘額）</option>` +
+        allBanks.map(b =>
+          `<option value="${b.id}">🏦 從「${escapeHtml(getFullBankName(b))}」扣款轉出</option>`
+        ).join('');
+      if (prevSavingsSource && (prevSavingsSource === 'EXTERNAL_SALARY' || allBanks.some(b => b.id === prevSavingsSource))) {
+        document.getElementById('newSavingsSourceSelect').value = prevSavingsSource;
+      }
 
       document.getElementById('newSavingsAccountSelect').innerHTML = allBanks
         .map(b => `<option value="${b.id}">${escapeHtml(getFullBankName(b))}</option>`).join('');
@@ -3130,6 +3242,10 @@
       editingSavingsId = id;
 
       renderManagePage();
+      const srcId = r.sourceAccountId || 'EXTERNAL_SALARY';
+      if (srcId === 'EXTERNAL_SALARY' || state.bankAccounts.some(b => b.id === srcId)) {
+        document.getElementById('newSavingsSourceSelect').value = srcId;
+      }
       if (state.bankAccounts.some(b => b.id === r.targetAccountId)) {
         document.getElementById('newSavingsAccountSelect').value = r.targetAccountId;
       }
@@ -3148,6 +3264,7 @@
 
     function cancelEditSavingsRule() {
       editingSavingsId = null;
+      document.getElementById('newSavingsSourceSelect').value = 'EXTERNAL_SALARY';
       document.getElementById('newSavingsAmount').value = '';
       document.getElementById('newSavingsNote').value = '';
 
@@ -3161,6 +3278,7 @@
     }
 
     function saveSavingsRule() {
+      const sourceAccountId = document.getElementById('newSavingsSourceSelect').value || 'EXTERNAL_SALARY';
       const targetAccountId = document.getElementById('newSavingsAccountSelect').value;
       const amount = Math.round(Number(document.getElementById('newSavingsAmount').value));
       const note = document.getElementById('newSavingsNote').value.trim();
@@ -3169,11 +3287,16 @@
         showToast('請選擇存入帳戶並輸入大於 0 的金額');
         return;
       }
+      if (sourceAccountId !== 'EXTERNAL_SALARY' && sourceAccountId === targetAccountId) {
+        showToast('扣款來源與存入目標不能為同一帳戶');
+        return;
+      }
       if (!Array.isArray(state.savingsPlan)) state.savingsPlan = [];
 
       if (editingSavingsId) {
         const target = state.savingsPlan.find(r => r.id === editingSavingsId);
         if (target) {
+          target.sourceAccountId = sourceAccountId;
           target.targetAccountId = targetAccountId;
           target.amount = amount;
           target.note = note;
@@ -3185,6 +3308,7 @@
       } else {
         state.savingsPlan.push({
           id: 'sp_' + Date.now(),
+          sourceAccountId,
           targetAccountId,
           amount,
           note
@@ -3626,6 +3750,10 @@
           if (!Array.isArray(state.assetHistory)) state.assetHistory = [];
           if (!Array.isArray(state.savingsPlan)) state.savingsPlan = [];
           state.bankAccounts = state.bankAccounts.map(b => ({ ...b, parentId: b.parentId || null }));
+          state.savingsPlan = state.savingsPlan.map(r => ({
+            ...r,
+            sourceAccountId: r.sourceAccountId || data.savingsSourceId || 'EXTERNAL_SALARY'
+          }));
           state.transactions = state.transactions.map(t => ({
             ...t,
             reimbursedAmount: Number(t.reimbursedAmount) || 0,
