@@ -116,44 +116,51 @@
     .summary-card {
       background: var(--card);
       border-radius: var(--radius);
-      padding: 18px;
+      padding: 16px 18px;
       margin-top: -40px;
       box-shadow: 0 6px 20px rgba(30, 36, 51, 0.07);
       border: 1px solid var(--border);
     }
 
-    .summary-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
+    .summary-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
       margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .summary-metric {
+      background: var(--primary-light);
+      border-radius: calc(var(--radius) - 6px);
+      padding: 9px 6px;
+      border: 1px solid var(--border);
     }
 
     .summary-label {
-      font-size: 13px;
+      font-size: 11.5px;
       color: var(--muted);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
+      font-weight: 600;
     }
 
-    .summary-amount {
-      font-size: 30px;
+    .summary-val-lg {
+      font-size: 17px;
       font-weight: 800;
       color: var(--text);
-      line-height: 1.1;
+      line-height: 1.2;
     }
 
-    .today-box { text-align: right; }
-    .today-amount {
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--primary-dark);
-    }
+    .val-income { color: #059669; }
+    .val-expense { color: var(--text); }
+    .val-net-pos { color: #059669; }
+    .val-net-neg { color: var(--danger); }
 
     .budget-box {
       background: var(--primary-light);
       border: 1px solid var(--border);
       border-radius: calc(var(--radius) - 4px);
-      padding: 12px;
+      padding: 11px 12px;
     }
 
     .budget-header {
@@ -237,7 +244,40 @@
       color: var(--text);
     }
 
-    /* 每日獨立花費卡片框 */
+    /* 收支模式切換膠囊 */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--primary-light);
+      padding: 4px;
+      border-radius: calc(var(--radius) - 4px);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      gap: 4px;
+    }
+    .mode-tab-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 10px;
+      border-radius: calc(var(--radius) - 7px);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mode-tab-btn.active-expense {
+      background: var(--card);
+      color: var(--primary-dark);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+    .mode-tab-btn.active-income {
+      background: #ecfdf5;
+      color: #047857;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    /* 每日獨立收支卡片框 */
     .day-card {
       background: var(--card);
       border-radius: var(--radius);
@@ -254,6 +294,7 @@
       padding-bottom: 9px;
       margin-bottom: 4px;
       border-bottom: 1.5px solid var(--border);
+      gap: 8px;
     }
 
     .day-date-label {
@@ -263,6 +304,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-shrink: 0;
     }
 
     .day-weekday {
@@ -274,10 +316,14 @@
       border-radius: 6px;
     }
 
-    .day-total-label {
-      font-size: 13.5px;
+    .day-totals-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
       font-weight: 800;
-      color: var(--text);
+      flex-wrap: wrap;
+      justify-content: flex-end;
     }
 
     /* 常用快記橫向列 */
@@ -370,6 +416,13 @@
       font-weight: 700;
     }
 
+    .chip.active-income-chip {
+      background: #10b981;
+      border-color: #10b981;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
     .due-preview {
       background: var(--primary-light);
       color: var(--primary-dark);
@@ -395,6 +448,9 @@
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+    .btn-primary.income-submit {
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
     }
     .btn-primary:active { opacity: 0.92; }
 
@@ -451,6 +507,9 @@
       font-size: 16px;
       flex-shrink: 0;
     }
+    .tx-icon.income-icon {
+      background: #d1fae5;
+    }
 
     .tx-info { min-width: 0; flex: 1; }
     .tx-title {
@@ -477,6 +536,15 @@
       border-radius: 5px;
       font-size: 10.5px;
       font-weight: 600;
+    }
+
+    .income-tag {
+      background: #d1fae5;
+      color: #065f46;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
     }
 
     .due-tag {
@@ -508,6 +576,9 @@
     .tx-amount {
       font-size: 14.5px;
       font-weight: 800;
+    }
+    .tx-amount.is-income {
+      color: #059669;
     }
     .tx-orig-strike {
       font-size: 11px;
@@ -562,7 +633,7 @@
       flex-shrink: 0;
     }
 
-    /* 一鍵存錢卡片樣式（支援單筆存入 + 全部一鍵存入） */
+    /* 一鍵存錢卡片樣式 */
     .save-plan-row {
       display: flex;
       justify-content: space-between;
@@ -575,10 +646,7 @@
       font-size: 13px;
       gap: 8px;
     }
-    .save-plan-left {
-      min-width: 0;
-      flex: 1;
-    }
+    .save-plan-left { min-width: 0; flex: 1; }
     .save-plan-flow {
       font-weight: 700;
       color: var(--text);
@@ -615,7 +683,6 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      transition: background 0.15s, color 0.15s;
     }
     .save-single-btn:active {
       background: var(--primary-dark);
@@ -772,24 +839,126 @@
       font-weight: 600;
     }
 
+    /* ==================== 管理分頁：設定選單列表 & 子頁面 ==================== */
+    .settings-menu-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      margin-top: -36px;
+      box-shadow: 0 6px 20px rgba(30, 36, 51, 0.07);
+      border: 1.5px solid var(--border);
+      overflow: hidden;
+    }
+    .settings-menu-item {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      padding: 15px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+      transition: background 0.15s;
+    }
+    .settings-menu-item:last-child { border-bottom: none; }
+    .settings-menu-item:active { background: var(--primary-light); }
+    .menu-item-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .menu-item-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--primary-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .menu-item-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .menu-item-desc {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .menu-item-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .menu-item-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: var(--primary-light);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .menu-chevron {
+      font-size: 16px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .subview-back-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 11px 14px;
+      margin-top: -36px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 14px rgba(30, 36, 51, 0.06);
+      border: 1.5px solid var(--border);
+    }
+    .back-btn {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .subview-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .manage-subview { display: none; }
+    .manage-subview.active { display: block; }
+
     /* 配色主題選擇卡片 */
     .theme-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
+      grid-template-columns: 1fr;
+      gap: 10px;
     }
     .theme-option {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 12px;
-      border-radius: calc(var(--radius) - 6px);
+      padding: 13px 14px;
+      border-radius: calc(var(--radius) - 4px);
       border: 1.5px solid var(--border);
       background: var(--card);
       cursor: pointer;
       transition: transform 0.1s, border-color 0.15s;
     }
-    .theme-option:active { transform: scale(0.97); }
+    .theme-option:active { transform: scale(0.98); }
     .theme-option.active {
       border-color: var(--primary-dark);
       background: var(--primary-light);
@@ -798,16 +967,16 @@
     .theme-swatches {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
     }
     .swatch-dot {
-      width: 14px;
-      height: 14px;
+      width: 18px;
+      height: 18px;
       border-radius: 50%;
-      border: 1px solid rgba(0,0,0,0.12);
+      border: 1px solid rgba(0,0,0,0.14);
     }
 
-    /* 管理與表單 */
+    /* 管理列表與表單 */
     .manage-item {
       display: flex;
       justify-content: space-between;
@@ -1021,20 +1190,24 @@
     <!-- ==================== 分頁 1：記帳 ==================== -->
     <div id="page-record" class="tab-page active">
       <div class="summary-card">
-        <div class="summary-row">
-          <div>
-            <div class="summary-label">本月實付支出</div>
-            <div class="summary-amount" id="monthTotalDisplay">$0</div>
+        <div class="summary-grid-3">
+          <div class="summary-metric">
+            <div class="summary-label">本月支出</div>
+            <div class="summary-val-lg val-expense" id="monthTotalDisplay">$0</div>
           </div>
-          <div class="today-box">
-            <div class="summary-label">今日支出</div>
-            <div class="today-amount" id="todayTotalDisplay">$0</div>
+          <div class="summary-metric">
+            <div class="summary-label">本月收入</div>
+            <div class="summary-val-lg val-income" id="monthIncomeDisplay">$0</div>
+          </div>
+          <div class="summary-metric">
+            <div class="summary-label">本月結餘</div>
+            <div class="summary-val-lg val-net-pos" id="monthNetDisplay">$0</div>
           </div>
         </div>
 
         <div class="budget-box">
           <div class="budget-header">
-            <span><span id="budgetMonthTitle">12月</span>預算：<strong id="budgetLimitText">$15,000</strong></span>
+            <span><span id="budgetMonthTitle">12月</span>支出預算：<strong id="budgetLimitText">$15,000</strong></span>
             <button class="budget-edit-btn" onclick="promptEditBudget()">設定當月預算</button>
           </div>
           <div class="progress-track">
@@ -1042,13 +1215,13 @@
           </div>
           <div class="budget-footer">
             <span id="budgetRemainText">剩餘 $15,000</span>
-            <span id="dailyAvgText">每日可花 $500</span>
+            <span id="dailyAvgText">今日支出 $0</span>
           </div>
         </div>
       </div>
 
-      <!-- 一鍵常用快記（點擊帶入表單） -->
-      <div class="section-card">
+      <!-- 一鍵常用快記（僅支出模式顯示） -->
+      <div id="presetSectionCard" class="section-card">
         <div class="section-title">
           <span>⚡ 一鍵常用快記</span>
           <span style="font-size:12px; color:var(--muted); font-weight:400;">點擊帶入下方表單</span>
@@ -1056,8 +1229,14 @@
         <div id="presetList" class="preset-scroll"></div>
       </div>
 
-      <!-- 新增 / 編輯支出表單 -->
+      <!-- 新增 / 編輯收支表單 -->
       <div id="addExpenseCard" class="section-card">
+        <!-- 支出 / 收入 切換列 -->
+        <div id="recordModeSwitch" class="mode-switch">
+          <button type="button" id="modeExpenseBtn" class="mode-tab-btn active-expense" onclick="setRecordMode('expense')">💸 支出</button>
+          <button type="button" id="modeIncomeBtn" class="mode-tab-btn" onclick="setRecordMode('income')">💰 收入</button>
+        </div>
+
         <div class="section-title">
           <span id="expenseFormTitle">✏️ 新增支出</span>
           <button type="button" id="expenseFormClearBtn" class="budget-edit-btn" onclick="clearExpenseForm()">清空欄位</button>
@@ -1069,21 +1248,29 @@
             <input type="number" id="amountInput" inputmode="numeric" placeholder="0" />
           </div>
           <div>
-            <label class="field-label">消費日期</label>
+            <label class="field-label" id="dateFieldLabel">消費日期</label>
             <input type="date" id="dateInput" onchange="updateMethodPreview()" />
           </div>
         </div>
 
-        <label class="field-label">消費分類</label>
+        <label class="field-label" id="catFieldLabel">消費分類</label>
         <div id="categoryChips" class="chip-group"></div>
 
-        <label class="field-label">扣款方式 / 信用卡</label>
-        <div id="methodChips" class="chip-group"></div>
+        <!-- 支出專用：扣款方式 / 信用卡 -->
+        <div id="expenseMethodBlock">
+          <label class="field-label">扣款方式 / 信用卡</label>
+          <div id="methodChips" class="chip-group"></div>
+          <div id="methodPreviewBox" class="due-preview" style="display:none;">
+            <div id="methodLinkedText"></div>
+            <div id="methodDueText" style="font-size:12px; opacity:0.9;"></div>
+          </div>
+        </div>
 
-        <!-- 扣款帳戶 & 結帳繳費日即時預覽 -->
-        <div id="methodPreviewBox" class="due-preview" style="display:none;">
-          <div id="methodLinkedText"></div>
-          <div id="methodDueText" style="font-size:12px; opacity:0.9;"></div>
+        <!-- 收入專用：存入帳戶 -->
+        <div id="incomeAccountBlock" style="display:none; margin-bottom:12px;">
+          <label class="field-label">存入帳戶 / 子帳戶</label>
+          <select id="incomeAccountSelect" onchange="updateIncomePreview()"></select>
+          <div id="incomePreviewBox" class="due-preview" style="margin-top:8px; margin-bottom:0;"></div>
         </div>
 
         <div style="margin-bottom: 12px;">
@@ -1092,14 +1279,14 @@
         </div>
 
         <div class="btn-primary-row">
-          <button id="expenseSubmitBtn" class="btn-primary" onclick="saveTransaction()">新增記帳</button>
+          <button id="expenseSubmitBtn" class="btn-primary" onclick="saveTransaction()">新增支出</button>
           <button id="expenseCancelBtn" type="button" class="btn-cancel-lg" style="display:none;" onclick="cancelEditTransaction()">取消</button>
         </div>
       </div>
 
-      <!-- 本月每日獨立花費明細框 -->
+      <!-- 本月每日獨立收支明細框 -->
       <div class="section-header-bar">
-        <span>📅 本月每日花費</span>
+        <span>📅 本月每日收支</span>
         <span id="txCountLabel" style="font-size:12px; color:var(--muted); font-weight:600;">0 筆</span>
       </div>
       <div id="dailyTxContainer"></div>
@@ -1206,7 +1393,13 @@
     <!-- ==================== 分頁 3：統計 ==================== -->
     <div id="page-stats" class="tab-page">
       <div class="section-card" style="margin-top:-36px;">
-        <div class="section-title"><span>📊 本月分類佔比（實付淨額）</span></div>
+        <div class="section-title">
+          <span id="pieChartTitle">📊 本月支出佔比</span>
+          <div class="range-pills">
+            <button type="button" id="statsPieExpBtn" class="range-pill active" onclick="setStatsPieMode('expense')">支出</button>
+            <button type="button" id="statsPieIncBtn" class="range-pill" onclick="setStatsPieMode('income')">收入</button>
+          </div>
+        </div>
         <div class="chart-wrap">
           <canvas id="pieCanvas" width="220" height="220"></canvas>
           <div id="pieLegend" class="legend-list"></div>
@@ -1214,159 +1407,285 @@
       </div>
 
       <div class="section-card">
-        <div class="section-title"><span>💳 本月各扣款方式累計</span></div>
+        <div class="section-title"><span>💳 本月各扣款方式支出累計</span></div>
         <div id="methodSummaryList"></div>
       </div>
 
       <div class="section-card">
-        <div class="section-title"><span>🏦 本月各扣款帳戶歸屬累計</span></div>
+        <div class="section-title"><span>🏦 本月各帳戶支出歸屬累計</span></div>
         <div id="bankSpendSummaryList"></div>
       </div>
     </div>
 
-    <!-- ==================== 分頁 4：管理與設定 ==================== -->
+    <!-- ==================== 分頁 4：管理（精簡主選單 + 點擊展開子頁面） ==================== -->
     <div id="page-manage" class="tab-page">
-      <!-- 0. 網頁配色組合 -->
-      <div class="section-card" style="margin-top:-36px;">
-        <div class="section-title">
-          <span>🎨 網頁配色組合</span>
-          <span id="currentThemeBadge" style="font-size:12px; color:var(--primary-dark); font-weight:700;">經典藍紫</span>
-        </div>
-        <div id="themeSelectorGrid" class="theme-grid"></div>
-      </div>
 
-      <!-- 1. 一鍵存錢分配規則管理（逐一設定資金來源與目標帳戶） -->
-      <div id="savingsManageSection" class="section-card">
-        <div class="section-title"><span>💰 一鍵存錢分配規則</span></div>
-        <div id="manageSavingsList"></div>
-        <div id="savingsFormBox" class="inline-form">
-          <div id="savingsFormTitle" style="font-size:13px; font-weight:700;">＋ 新增存錢分配項目</div>
-          <div>
-            <label class="field-label">扣款 / 資金來源</label>
-            <select id="newSavingsSourceSelect"></select>
-          </div>
-          <div>
-            <label class="field-label">存入目標帳戶 / 子帳戶</label>
-            <select id="newSavingsAccountSelect"></select>
-          </div>
-          <div class="row-2">
-            <input type="number" id="newSavingsAmount" inputmode="numeric" placeholder="存入金額 ($)" />
-            <input type="text" id="newSavingsNote" placeholder="備註 (如：發薪定存)" />
-          </div>
-          <div class="form-btn-row">
-            <button id="savingsSubmitBtn" class="btn-secondary" onclick="saveSavingsRule()">新增存錢項目</button>
-            <button id="savingsCancelBtn" class="btn-cancel" style="display:none;" onclick="cancelEditSavingsRule()">取消</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 2. 帳戶與子帳戶管理 -->
-      <div class="section-card">
-        <div class="section-title"><span>🏦 資金帳戶與子帳戶管理</span></div>
-        <div id="manageBankList"></div>
-        <div id="bankFormBox" class="inline-form">
-          <div id="bankFormTitle" style="font-size:13px; font-weight:700;">＋ 新增銀行帳戶 / 子帳戶</div>
-          <div class="row-2">
-            <input type="text" id="newBankName" placeholder="名稱 (如：緊急備用金、保險)" />
-            <input type="number" id="newBankBalance" inputmode="numeric" placeholder="初始餘額 ($)" />
-          </div>
-          <div>
-            <label class="field-label">所屬上層主帳戶（若本身為主帳戶請選「無」）</label>
-            <select id="newBankParentSelect"></select>
-          </div>
-          <div class="form-btn-row">
-            <button id="bankSubmitBtn" class="btn-secondary" onclick="saveBankAccount()">新增帳戶</button>
-            <button id="bankCancelBtn" class="btn-cancel" style="display:none;" onclick="cancelEditBank()">取消</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 3. 扣款方式 / 信用卡管理 -->
-      <div class="section-card">
-        <div class="section-title"><span>💳 扣款方式 / 信用卡管理</span></div>
-        <div id="manageMethodList"></div>
-        <div id="methodFormBox" class="inline-form">
-          <div id="methodFormTitle" style="font-size:13px; font-weight:700;">＋ 新增支付方式或信用卡</div>
-          <div class="row-2">
-            <input type="text" id="newMethodName" placeholder="名稱 (如：中信英雄聯盟)" />
-            <select id="newMethodType" onchange="toggleCreditFields()">
-              <option value="credit">信用卡 (設結帳/繳費日)</option>
-              <option value="debit">即時扣款 (現金/簽帳卡)</option>
-            </select>
-          </div>
-          <div>
-            <label class="field-label">連結扣款帳戶</label>
-            <select id="newMethodLinkedBank"></select>
-          </div>
-          <div id="creditDateFields" class="row-2">
+      <!-- 主選單列表（預設顯示，一屏看完不冗長） -->
+      <div id="manage-menu" class="settings-menu-card">
+        <button type="button" class="settings-menu-item" onclick="openManageSubView('themes')">
+          <div class="menu-item-left">
+            <div class="menu-item-icon">🎨</div>
             <div>
-              <label class="field-label">每月結帳日 (1~31)</label>
-              <input type="number" id="newMethodCloseDay" min="1" max="31" value="20" oninput="updateRuleHint()" />
-            </div>
-            <div>
-              <label class="field-label">每月繳費日 (1~31)</label>
-              <input type="number" id="newMethodDueDay" min="1" max="31" value="5" oninput="updateRuleHint()" />
+              <div class="menu-item-title">網頁配色組合</div>
+              <div class="menu-item-desc">切換主題色票與圓角風格</div>
             </div>
           </div>
-          <div id="rulePreviewHint" style="font-size:12px; color:var(--primary-dark);">
-            範例：12/20 刷卡 → 1/5 繳費；12/21 刷卡 → 2/5 繳費
+          <div class="menu-item-right">
+            <span id="menuThemeBadge" class="menu-item-badge">經典藍紫</span>
+            <span class="menu-chevron">›</span>
           </div>
-          <div class="form-btn-row">
-            <button id="methodSubmitBtn" class="btn-secondary" onclick="savePaymentMethod()">新增此扣款方式</button>
-            <button id="methodCancelBtn" class="btn-cancel" style="display:none;" onclick="cancelEditMethod()">取消</button>
+        </button>
+
+        <button type="button" class="settings-menu-item" onclick="openManageSubView('savings')">
+          <div class="menu-item-left">
+            <div class="menu-item-icon">💰</div>
+            <div>
+              <div class="menu-item-title">一鍵存錢分配規則</div>
+              <div class="menu-item-desc">設定各存錢項目的扣款來源與目標</div>
+            </div>
+          </div>
+          <div class="menu-item-right">
+            <span id="menuSavingsBadge" class="menu-item-badge">2 項</span>
+            <span class="menu-chevron">›</span>
+          </div>
+        </button>
+
+        <button type="button" class="settings-menu-item" onclick="openManageSubView('banks')">
+          <div class="menu-item-left">
+            <div class="menu-item-icon">🏦</div>
+            <div>
+              <div class="menu-item-title">資金帳戶與子帳戶</div>
+              <div class="menu-item-desc">新增主帳戶、子帳戶或修改餘額</div>
+            </div>
+          </div>
+          <div class="menu-item-right">
+            <span id="menuBanksBadge" class="menu-item-badge">4 個</span>
+            <span class="menu-chevron">›</span>
+          </div>
+        </button>
+
+        <button type="button" class="settings-menu-item" onclick="openManageSubView('methods')">
+          <div class="menu-item-left">
+            <div class="menu-item-icon">💳</div>
+            <div>
+              <div class="menu-item-title">扣款方式 / 信用卡</div>
+              <div class="menu-item-desc">設定連結帳戶、每月結帳與繳費日</div>
+            </div>
+          </div>
+          <div class="menu-item-right">
+            <span id="menuMethodsBadge" class="menu-item-badge">5 張</span>
+            <span class="menu-chevron">›</span>
+          </div>
+        </button>
+
+        <button type="button" class="settings-menu-item" onclick="openManageSubView('presets')">
+          <div class="menu-item-left">
+            <div class="menu-item-icon">⚡</div>
+            <div>
+              <div class="menu-item-title">常用快記按鈕</div>
+              <div class="menu-item-desc">管理一鍵帶入的高頻消費項目</div>
+            </div>
+          </div>
+          <div class="menu-item-right">
+            <span id="menuPresetsBadge" class="menu-item-badge">4 個</span>
+            <span class="menu-chevron">›</span>
+          </div>
+        </button>
+
+        <button type="button" class="settings-menu-item" onclick="openManageSubView('categories')">
+          <div class="menu-item-left">
+            <div class="menu-item-icon">🏷️</div>
+            <div>
+              <div class="menu-item-title">收支分類管理</div>
+              <div class="menu-item-desc">自訂支出分類與收入來源標籤</div>
+            </div>
+          </div>
+          <div class="menu-item-right">
+            <span id="menuCatsBadge" class="menu-item-badge">10 個</span>
+            <span class="menu-chevron">›</span>
+          </div>
+        </button>
+
+        <button type="button" class="settings-menu-item" onclick="openManageSubView('backup')">
+          <div class="menu-item-left">
+            <div class="menu-item-icon">💾</div>
+            <div>
+              <div class="menu-item-title">本機資料備份與還原</div>
+              <div class="menu-item-desc">匯出 Excel CSV 或 JSON 完整備份</div>
+            </div>
+          </div>
+          <div class="menu-item-right">
+            <span class="menu-chevron">›</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- 子頁面頂部返回列（進入任一設定項目時顯示） -->
+      <div id="manageSubHeader" class="subview-back-bar" style="display:none;">
+        <button type="button" class="back-btn" onclick="closeManageSubView()">‹ 返回管理選單</button>
+        <span id="manageSubTitle" class="subview-title">設定</span>
+      </div>
+
+      <!-- 子頁面 0：網頁配色組合 -->
+      <div id="subview-themes" class="manage-subview">
+        <div class="section-card" style="margin-top:0;">
+          <div class="section-title">
+            <span>🎨 選擇網頁配色組合</span>
+            <span id="currentThemeBadge" style="font-size:12px; color:var(--primary-dark); font-weight:700;">經典藍紫</span>
+          </div>
+          <div id="themeSelectorGrid" class="theme-grid"></div>
+        </div>
+      </div>
+
+      <!-- 子頁面 1：一鍵存錢分配規則 -->
+      <div id="subview-savings" class="manage-subview">
+        <div class="section-card" style="margin-top:0;">
+          <div class="section-title"><span>💰 一鍵存錢分配規則</span></div>
+          <div id="manageSavingsList"></div>
+          <div id="savingsFormBox" class="inline-form">
+            <div id="savingsFormTitle" style="font-size:13px; font-weight:700;">＋ 新增存錢分配項目</div>
+            <div>
+              <label class="field-label">扣款 / 資金來源</label>
+              <select id="newSavingsSourceSelect"></select>
+            </div>
+            <div>
+              <label class="field-label">存入目標帳戶 / 子帳戶</label>
+              <select id="newSavingsAccountSelect"></select>
+            </div>
+            <div class="row-2">
+              <input type="number" id="newSavingsAmount" inputmode="numeric" placeholder="存入金額 ($)" />
+              <input type="text" id="newSavingsNote" placeholder="備註 (如：發薪定存)" />
+            </div>
+            <div class="form-btn-row">
+              <button id="savingsSubmitBtn" class="btn-secondary" onclick="saveSavingsRule()">新增存錢項目</button>
+              <button id="savingsCancelBtn" class="btn-cancel" style="display:none;" onclick="cancelEditSavingsRule()">取消</button>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- 4. 常用快記管理 -->
-      <div class="section-card">
-        <div class="section-title"><span>⚡ 常用快記按鈕管理</span></div>
-        <div id="managePresetList"></div>
-        <div id="presetFormBox" class="inline-form">
-          <div id="presetFormTitle" style="font-size:13px; font-weight:700;">＋ 新增常用快記按鈕</div>
-          <div class="row-2">
-            <input type="text" id="newPresetName" placeholder="名稱 (如：無糖豆漿)" />
-            <input type="number" id="newPresetAmount" inputmode="numeric" placeholder="金額 ($)" />
-          </div>
-          <div class="row-2">
-            <select id="newPresetCat"></select>
-            <select id="newPresetMethod"></select>
-          </div>
-          <div class="form-btn-row">
-            <button id="presetSubmitBtn" class="btn-secondary" onclick="savePreset()">新增快記按鈕</button>
-            <button id="presetCancelBtn" class="btn-cancel" style="display:none;" onclick="cancelEditPreset()">取消</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 5. 分類管理 -->
-      <div class="section-card">
-        <div class="section-title"><span>🏷️ 消費分類管理</span></div>
-        <div id="manageCatList"></div>
-        <div id="catFormBox" class="inline-form">
-          <div id="catFormTitle" style="font-size:13px; font-weight:700;">＋ 新增消費分類</div>
-          <div class="row-2">
-            <input type="text" id="newCatIcon" placeholder="圖示 Emoji (如：☕)" maxlength="4" />
-            <input type="text" id="newCatName" placeholder="分類名稱 (如：咖啡)" />
-          </div>
-          <div class="form-btn-row">
-            <button id="catSubmitBtn" class="btn-secondary" onclick="saveCategory()">新增分類</button>
-            <button id="catCancelBtn" class="btn-cancel" style="display:none;" onclick="cancelEditCategory()">取消</button>
+      <!-- 子頁面 2：資金帳戶與子帳戶 -->
+      <div id="subview-banks" class="manage-subview">
+        <div class="section-card" style="margin-top:0;">
+          <div class="section-title"><span>🏦 資金帳戶與子帳戶管理</span></div>
+          <div id="manageBankList"></div>
+          <div id="bankFormBox" class="inline-form">
+            <div id="bankFormTitle" style="font-size:13px; font-weight:700;">＋ 新增銀行帳戶 / 子帳戶</div>
+            <div class="row-2">
+              <input type="text" id="newBankName" placeholder="名稱 (如：緊急備用金、保險)" />
+              <input type="number" id="newBankBalance" inputmode="numeric" placeholder="初始餘額 ($)" />
+            </div>
+            <div>
+              <label class="field-label">所屬上層主帳戶（若本身為主帳戶請選「無」）</label>
+              <select id="newBankParentSelect"></select>
+            </div>
+            <div class="form-btn-row">
+              <button id="bankSubmitBtn" class="btn-secondary" onclick="saveBankAccount()">新增帳戶</button>
+              <button id="bankCancelBtn" class="btn-cancel" style="display:none;" onclick="cancelEditBank()">取消</button>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- 6. 備份與還原 -->
-      <div class="section-card">
-        <div class="section-title"><span>💾 本機資料備份與還原</span></div>
-        <p style="font-size:12.5px; color:var(--muted); margin-top:0;">
-          所有帳本、帳戶餘額、配色與存錢設定皆存於本機瀏覽器，完全離線運作。建議定期下載 JSON 備份。
-        </p>
-        <button class="btn-outline-full" onclick="exportCSV()">📥 匯出 Excel 明細 (.csv)</button>
-        <button class="btn-outline-full" onclick="exportJSON()">📦 匯出完整設定與帳本備份 (.json)</button>
-        <button class="btn-outline-full" style="border-color:var(--muted); color:var(--text);" onclick="document.getElementById('importFile').click()">📤 匯入 JSON 備份還原</button>
-        <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importJSON(event)" />
+      <!-- 子頁面 3：扣款方式 / 信用卡 -->
+      <div id="subview-methods" class="manage-subview">
+        <div class="section-card" style="margin-top:0;">
+          <div class="section-title"><span>💳 扣款方式 / 信用卡管理</span></div>
+          <div id="manageMethodList"></div>
+          <div id="methodFormBox" class="inline-form">
+            <div id="methodFormTitle" style="font-size:13px; font-weight:700;">＋ 新增支付方式或信用卡</div>
+            <div class="row-2">
+              <input type="text" id="newMethodName" placeholder="名稱 (如：中信英雄聯盟)" />
+              <select id="newMethodType" onchange="toggleCreditFields()">
+                <option value="credit">信用卡 (設結帳/繳費日)</option>
+                <option value="debit">即時扣款 (現金/簽帳卡)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">連結扣款帳戶</label>
+              <select id="newMethodLinkedBank"></select>
+            </div>
+            <div id="creditDateFields" class="row-2">
+              <div>
+                <label class="field-label">每月結帳日 (1~31)</label>
+                <input type="number" id="newMethodCloseDay" min="1" max="31" value="20" oninput="updateRuleHint()" />
+              </div>
+              <div>
+                <label class="field-label">每月繳費日 (1~31)</label>
+                <input type="number" id="newMethodDueDay" min="1" max="31" value="5" oninput="updateRuleHint()" />
+              </div>
+            </div>
+            <div id="rulePreviewHint" style="font-size:12px; color:var(--primary-dark);">
+              範例：12/20 刷卡 → 1/5 繳費；12/21 刷卡 → 2/5 繳費
+            </div>
+            <div class="form-btn-row">
+              <button id="methodSubmitBtn" class="btn-secondary" onclick="savePaymentMethod()">新增此扣款方式</button>
+              <button id="methodCancelBtn" class="btn-cancel" style="display:none;" onclick="cancelEditMethod()">取消</button>
+            </div>
+          </div>
+        </div>
       </div>
+
+      <!-- 子頁面 4：常用快記按鈕 -->
+      <div id="subview-presets" class="manage-subview">
+        <div class="section-card" style="margin-top:0;">
+          <div class="section-title"><span>⚡ 常用快記按鈕管理</span></div>
+          <div id="managePresetList"></div>
+          <div id="presetFormBox" class="inline-form">
+            <div id="presetFormTitle" style="font-size:13px; font-weight:700;">＋ 新增常用快記按鈕</div>
+            <div class="row-2">
+              <input type="text" id="newPresetName" placeholder="名稱 (如：無糖豆漿)" />
+              <input type="number" id="newPresetAmount" inputmode="numeric" placeholder="金額 ($)" />
+            </div>
+            <div class="row-2">
+              <select id="newPresetCat"></select>
+              <select id="newPresetMethod"></select>
+            </div>
+            <div class="form-btn-row">
+              <button id="presetSubmitBtn" class="btn-secondary" onclick="savePreset()">新增快記按鈕</button>
+              <button id="presetCancelBtn" class="btn-cancel" style="display:none;" onclick="cancelEditPreset()">取消</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 子頁面 5：收支分類管理 -->
+      <div id="subview-categories" class="manage-subview">
+        <div class="section-card" style="margin-top:0;">
+          <div class="section-title"><span>🏷️ 收支分類管理</span></div>
+          <div class="mode-switch" style="margin-bottom:12px;">
+            <button type="button" id="catManageExpTab" class="mode-tab-btn active-expense" onclick="setCatManageType('expense')">💸 支出分類</button>
+            <button type="button" id="catManageIncTab" class="mode-tab-btn" onclick="setCatManageType('income')">💰 收入分類</button>
+          </div>
+          <div id="manageCatList"></div>
+          <div id="catFormBox" class="inline-form">
+            <div id="catFormTitle" style="font-size:13px; font-weight:700;">＋ 新增支出分類</div>
+            <div class="row-2">
+              <input type="text" id="newCatIcon" placeholder="圖示 Emoji (如：☕)" maxlength="4" />
+              <input type="text" id="newCatName" placeholder="分類名稱 (如：咖啡)" />
+            </div>
+            <div class="form-btn-row">
+              <button id="catSubmitBtn" class="btn-secondary" onclick="saveCategory()">新增分類</button>
+              <button id="catCancelBtn" class="btn-cancel" style="display:none;" onclick="cancelEditCategory()">取消</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 子頁面 6：本機資料備份與還原 -->
+      <div id="subview-backup" class="manage-subview">
+        <div class="section-card" style="margin-top:0;">
+          <div class="section-title"><span>💾 本機資料備份與還原</span></div>
+          <p style="font-size:12.5px; color:var(--muted); margin-top:0;">
+            所有收支帳本、帳戶餘額、配色與存錢設定皆存於本機瀏覽器，完全離線運作。建議定期下載 JSON 備份。
+          </p>
+          <button class="btn-outline-full" onclick="exportCSV()">📥 匯出 Excel 明細 (.csv)</button>
+          <button class="btn-outline-full" onclick="exportJSON()">📦 匯出完整設定與帳本備份 (.json)</button>
+          <button class="btn-outline-full" style="border-color:var(--muted); color:var(--text);" onclick="document.getElementById('importFile').click()">📤 匯入 JSON 備份還原</button>
+          <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importJSON(event)" />
+        </div>
+      </div>
+
     </div>
   </div>
 
@@ -1521,6 +1840,13 @@
       }
     ];
 
+    const DEFAULT_INCOME_CATEGORIES = [
+      { id: 'cat_inc_salary', type: 'income', name: '薪資', icon: '💼', color: '#10b981' },
+      { id: 'cat_inc_bonus', type: 'income', name: '獎金', icon: '🧧', color: '#f59e0b' },
+      { id: 'cat_inc_invest', type: 'income', name: '股息投資', icon: '📈', color: '#3b82f6' },
+      { id: 'cat_inc_other', type: 'income', name: '其他收入', icon: '💵', color: '#8b5cf6' }
+    ];
+
     const defaultState = {
       themeId: 'indigo',
       defaultBudget: 15000,
@@ -1539,12 +1865,13 @@
         { id: 'pm_cash', name: '現金', type: 'debit', linkedAccountId: 'ba_cash', statementDay: null, dueDay: null }
       ],
       categories: [
-        { id: 'cat_food', name: '餐飲', icon: '🍱', color: '#3b82f6' },
-        { id: 'cat_trans', name: '交通', icon: '🚇', color: '#10b981' },
-        { id: 'cat_shop', name: '購物', icon: '🛍️', color: '#f43f5e' },
-        { id: 'cat_daily', name: '日用', icon: '🧴', color: '#8b5cf6' },
-        { id: 'cat_ent', name: '娛樂', icon: '🎮', color: '#f59e0b' },
-        { id: 'cat_other', name: '其他', icon: '📌', color: '#64748b' }
+        { id: 'cat_food', type: 'expense', name: '餐飲', icon: '🍱', color: '#3b82f6' },
+        { id: 'cat_trans', type: 'expense', name: '交通', icon: '🚇', color: '#10b981' },
+        { id: 'cat_shop', type: 'expense', name: '購物', icon: '🛍️', color: '#f43f5e' },
+        { id: 'cat_daily', type: 'expense', name: '日用', icon: '🧴', color: '#8b5cf6' },
+        { id: 'cat_ent', type: 'expense', name: '娛樂', icon: '🎮', color: '#f59e0b' },
+        { id: 'cat_other', type: 'expense', name: '其他', icon: '📌', color: '#64748b' },
+        ...DEFAULT_INCOME_CATEGORIES
       ],
       presets: [
         { id: 'p_1', name: '無糖豆漿', amount: 25, categoryId: 'cat_food', methodId: 'pm_cash' },
@@ -1563,7 +1890,11 @@
     };
 
     let state = loadState();
-    let selectedCatId = state.categories[0]?.id || '';
+
+    // 記帳表單狀態
+    let recordMode = 'expense'; // 'expense' | 'income'
+    let selectedExpenseCatId = state.categories.find(c => c.type === 'expense')?.id || '';
+    let selectedIncomeCatId = state.categories.find(c => c.type === 'income')?.id || '';
     let selectedMethodId = state.paymentMethods[0]?.id || '';
 
     // 編輯狀態
@@ -1575,7 +1906,12 @@
     let editingPresetId = null;
     let editingCatId = null;
 
-    // 財產趨勢圖設定
+    // 管理子頁面與分類管理頁籤
+    let activeManageSubView = null;
+    let catManageType = 'expense';
+
+    // 統計圓餅圖模式 & 財產趨勢圖設定
+    let statsPieMode = 'expense';
     let trendRange = '7d';
     let trendRenderedPoints = [];
 
@@ -1600,12 +1936,20 @@
           ...b,
           parentId: b.parentId || null
         }));
+        merged.categories = merged.categories.map(c => ({
+          ...c,
+          type: c.type || 'expense'
+        }));
+        if (!merged.categories.some(c => c.type === 'income')) {
+          merged.categories.push(...JSON.parse(JSON.stringify(DEFAULT_INCOME_CATEGORIES)));
+        }
         merged.savingsPlan = merged.savingsPlan.map(r => ({
           ...r,
           sourceAccountId: r.sourceAccountId || parsed.savingsSourceId || 'EXTERNAL_SALARY'
         }));
         merged.transactions = merged.transactions.map(t => ({
           ...t,
+          type: t.type || 'expense',
           reimbursedAmount: Number(t.reimbursedAmount) || 0,
           reimburseAccountId: t.reimburseAccountId || null
         }));
@@ -1734,6 +2078,7 @@
     }
 
     function getNetAmount(tx) {
+      if ((tx.type || 'expense') === 'income') return Number(tx.amount) || 0;
       const gross = Number(tx.amount) || 0;
       const reimb = Number(tx.reimbursedAmount) || 0;
       return Math.max(0, gross - reimb);
@@ -1775,8 +2120,7 @@
       document.getElementById('currentMonthLabel').textContent = `${viewYear}年${viewMonth}月`;
       renderSummaryAndBudget();
       renderPresets();
-      renderSelectors();
-      updateMethodPreview();
+      renderRecordFormState();
       renderDailyTransactions();
       renderAccountsPage();
       renderStatsPage();
@@ -1795,55 +2139,106 @@
       return state.transactions.filter(t => t.date.startsWith(prefix));
     }
 
-    // ==================== 分頁 1：記帳與當月獨立預算 ====================
+    // ==================== 分頁 1：記帳、收支切換與預算 ====================
     function renderSummaryAndBudget() {
       const monthTxs = getMonthTransactions(viewYear, viewMonth);
-      const monthSum = monthTxs.reduce((acc, t) => acc + getNetAmount(t), 0);
+      const expenseSum = monthTxs
+        .filter(t => (t.type || 'expense') === 'expense')
+        .reduce((acc, t) => acc + getNetAmount(t), 0);
+      const incomeSum = monthTxs
+        .filter(t => t.type === 'income')
+        .reduce((acc, t) => acc + Number(t.amount || 0), 0);
+      const netSum = incomeSum - expenseSum;
 
       const todayStr = getTodayStr();
-      const todaySum = state.transactions
-        .filter(t => t.date === todayStr)
+      const todayExpenseSum = state.transactions
+        .filter(t => t.date === todayStr && (t.type || 'expense') === 'expense')
         .reduce((acc, t) => acc + getNetAmount(t), 0);
 
-      document.getElementById('monthTotalDisplay').textContent = `$${monthSum.toLocaleString()}`;
-      document.getElementById('todayTotalDisplay').textContent = `$${todaySum.toLocaleString()}`;
+      document.getElementById('monthTotalDisplay').textContent = `$${expenseSum.toLocaleString()}`;
+      document.getElementById('monthIncomeDisplay').textContent = `+$${incomeSum.toLocaleString()}`;
+
+      const netEl = document.getElementById('monthNetDisplay');
+      if (netSum >= 0) {
+        netEl.textContent = `+$${netSum.toLocaleString()}`;
+        netEl.className = 'summary-val-lg val-net-pos';
+      } else {
+        netEl.textContent = `-$${Math.abs(netSum).toLocaleString()}`;
+        netEl.className = 'summary-val-lg val-net-neg';
+      }
 
       const budget = getMonthBudget(viewYear, viewMonth);
       document.getElementById('budgetMonthTitle').textContent = `${viewMonth}月`;
       document.getElementById('budgetLimitText').textContent = `$${budget.toLocaleString()}`;
 
-      const pct = budget > 0 ? Math.min(100, (monthSum / budget) * 100) : 0;
+      const pct = budget > 0 ? Math.min(100, (expenseSum / budget) * 100) : 0;
       const bar = document.getElementById('budgetBarFill');
       bar.style.width = `${pct}%`;
-      bar.style.background = (budget > 0 && monthSum > budget) ? 'var(--danger)' : (pct >= 75 ? 'var(--warning)' : 'var(--success)');
+      bar.style.background = (budget > 0 && expenseSum > budget) ? 'var(--danger)' : (pct >= 75 ? 'var(--warning)' : 'var(--success)');
 
-      const remain = budget - monthSum;
+      const remain = budget - expenseSum;
       const remainEl = document.getElementById('budgetRemainText');
       if (remain >= 0) {
-        remainEl.textContent = `剩餘 $${remain.toLocaleString()}`;
+        remainEl.textContent = `預算剩餘 $${remain.toLocaleString()}`;
         remainEl.style.color = 'var(--muted)';
       } else {
         remainEl.textContent = `已超支 $${Math.abs(remain).toLocaleString()}`;
         remainEl.style.color = 'var(--danger)';
       }
 
-      const totalDays = daysInMonth(viewYear, viewMonth);
-      const isCurrentMonth = (viewYear === now.getFullYear() && viewMonth === (now.getMonth() + 1));
-      const remainDays = isCurrentMonth ? Math.max(1, totalDays - now.getDate() + 1) : totalDays;
-      const dailyAllow = remain > 0 ? Math.floor(remain / remainDays) : 0;
-      document.getElementById('dailyAvgText').textContent =
-        isCurrentMonth ? `剩餘 ${remainDays} 天・日均 $${dailyAllow.toLocaleString()}` : `全月日均 $${Math.floor(budget / totalDays).toLocaleString()}`;
+      document.getElementById('dailyAvgText').textContent = `今日支出 $${todayExpenseSum.toLocaleString()}`;
     }
 
     function promptEditBudget() {
       const currentVal = getMonthBudget(viewYear, viewMonth);
-      const val = prompt(`請輸入【${viewYear}年${viewMonth}月】的預算上限（元）：`, currentVal);
+      const val = prompt(`請輸入【${viewYear}年${viewMonth}月】的支出預算上限（元）：`, currentVal);
       if (val !== null && val.trim() !== '' && !isNaN(Number(val)) && Number(val) >= 0) {
         const key = getMonthKey(viewYear, viewMonth);
         state.budgets[key] = Math.round(Number(val));
         saveState();
         renderAll();
         showToast(`已設定 ${viewYear}年${viewMonth}月 預算為 $${state.budgets[key].toLocaleString()}`);
+      }
+    }
+
+    function setRecordMode(mode) {
+      recordMode = mode;
+      renderRecordFormState();
+    }
+
+    function renderRecordFormState() {
+      const isIncome = recordMode === 'income';
+      const expBtn = document.getElementById('modeExpenseBtn');
+      const incBtn = document.getElementById('modeIncomeBtn');
+
+      expBtn.className = `mode-tab-btn ${!isIncome ? 'active-expense' : ''}`;
+      incBtn.className = `mode-tab-btn ${isIncome ? 'active-income' : ''}`;
+
+      document.getElementById('presetSectionCard').style.display = isIncome ? 'none' : 'block';
+      document.getElementById('expenseMethodBlock').style.display = isIncome ? 'none' : 'block';
+      document.getElementById('incomeAccountBlock').style.display = isIncome ? 'block' : 'none';
+
+      document.getElementById('dateFieldLabel').textContent = isIncome ? '入帳日期' : '消費日期';
+      document.getElementById('catFieldLabel').textContent = isIncome ? '收入分類' : '消費分類';
+      document.getElementById('noteInput').placeholder = isIncome
+        ? '例如：12月薪資、年終獎金、股息...'
+        : '例如：無糖豆漿、健康餐盒...';
+
+      const submitBtn = document.getElementById('expenseSubmitBtn');
+      if (editingTxId) {
+        document.getElementById('expenseFormTitle').textContent = isIncome ? '✏️ 編輯收入紀錄' : '✏️ 編輯支出紀錄';
+        submitBtn.textContent = '儲存修改';
+      } else {
+        document.getElementById('expenseFormTitle').textContent = isIncome ? '✏️ 新增收入' : '✏️ 新增支出';
+        submitBtn.textContent = isIncome ? '新增收入' : '新增支出';
+      }
+      submitBtn.className = `btn-primary ${isIncome ? 'income-submit' : ''}`;
+
+      renderSelectors();
+      if (isIncome) {
+        updateIncomePreview();
+      } else {
+        updateMethodPreview();
       }
     }
 
@@ -1865,18 +2260,18 @@
       const p = state.presets.find(x => x.id === presetId);
       if (!p) return;
 
+      recordMode = 'expense';
       document.getElementById('amountInput').value = p.amount;
       document.getElementById('noteInput').value = p.name;
 
-      if (state.categories.some(c => c.id === p.categoryId)) {
-        selectedCatId = p.categoryId;
+      if (state.categories.some(c => c.id === p.categoryId && c.type === 'expense')) {
+        selectedExpenseCatId = p.categoryId;
       }
       if (state.paymentMethods.some(m => m.id === p.methodId)) {
         selectedMethodId = p.methodId;
       }
 
-      renderSelectors();
-      updateMethodPreview();
+      renderRecordFormState();
 
       const card = document.getElementById('addExpenseCard');
       card.classList.remove('highlight-flash');
@@ -1885,7 +2280,7 @@
       setTimeout(() => card.classList.remove('highlight-flash'), 900);
       card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
-      const actionLabel = editingTxId ? '儲存修改' : '新增';
+      const actionLabel = editingTxId ? '儲存修改' : '新增支出';
       showToast(`已帶入「${p.name} $${p.amount}」，確認付款方式後按${actionLabel}！`);
     }
 
@@ -1895,35 +2290,63 @@
       if (!editingTxId) {
         document.getElementById('dateInput').value = getTodayStr();
       }
-      updateMethodPreview();
+      if (recordMode === 'income') updateIncomePreview();
+      else updateMethodPreview();
     }
 
     function renderSelectors() {
-      if (!state.categories.some(c => c.id === selectedCatId)) {
-        selectedCatId = state.categories[0]?.id || '';
-      }
-      if (!state.paymentMethods.some(m => m.id === selectedMethodId)) {
-        selectedMethodId = state.paymentMethods[0]?.id || '';
-      }
+      const isIncome = recordMode === 'income';
+      const filteredCats = state.categories.filter(c => (c.type || 'expense') === recordMode);
 
-      document.getElementById('categoryChips').innerHTML = state.categories.map(c => `
-        <button type="button" class="chip ${c.id === selectedCatId ? 'active' : ''}" onclick="selectCategory('${c.id}')">
-          <span>${c.icon}</span><span>${escapeHtml(c.name)}</span>
-        </button>
-      `).join('');
-
-      document.getElementById('methodChips').innerHTML = state.paymentMethods.map(m => {
-        const sub = m.type === 'credit' ? ` (${m.statementDay}結/${m.dueDay}繳)` : '';
-        return `
-          <button type="button" class="chip ${m.id === selectedMethodId ? 'active' : ''}" onclick="selectMethod('${m.id}')">
-            <span>${escapeHtml(m.name)}</span><span style="font-size:11px; opacity:0.85;">${sub}</span>
+      if (isIncome) {
+        if (!filteredCats.some(c => c.id === selectedIncomeCatId)) {
+          selectedIncomeCatId = filteredCats[0]?.id || '';
+        }
+        document.getElementById('categoryChips').innerHTML = filteredCats.map(c => `
+          <button type="button" class="chip ${c.id === selectedIncomeCatId ? 'active-income-chip' : ''}" onclick="selectCategory('${c.id}')">
+            <span>${c.icon}</span><span>${escapeHtml(c.name)}</span>
           </button>
-        `;
-      }).join('');
+        `).join('');
+
+        const incSel = document.getElementById('incomeAccountSelect');
+        const prevAcc = incSel.value;
+        const allBanks = getHierarchicalBankAccounts();
+        incSel.innerHTML = allBanks.map(b =>
+          `<option value="${b.id}">${escapeHtml(getFullBankName(b))} ($${Number(b.balance).toLocaleString()})</option>`
+        ).join('');
+        if (allBanks.some(b => b.id === prevAcc)) {
+          incSel.value = prevAcc;
+        } else if (allBanks.some(b => b.id === 'ba_ctbc')) {
+          incSel.value = 'ba_ctbc';
+        }
+      } else {
+        if (!filteredCats.some(c => c.id === selectedExpenseCatId)) {
+          selectedExpenseCatId = filteredCats[0]?.id || '';
+        }
+        if (!state.paymentMethods.some(m => m.id === selectedMethodId)) {
+          selectedMethodId = state.paymentMethods[0]?.id || '';
+        }
+
+        document.getElementById('categoryChips').innerHTML = filteredCats.map(c => `
+          <button type="button" class="chip ${c.id === selectedExpenseCatId ? 'active' : ''}" onclick="selectCategory('${c.id}')">
+            <span>${c.icon}</span><span>${escapeHtml(c.name)}</span>
+          </button>
+        `).join('');
+
+        document.getElementById('methodChips').innerHTML = state.paymentMethods.map(m => {
+          const sub = m.type === 'credit' ? ` (${m.statementDay}結/${m.dueDay}繳)` : '';
+          return `
+            <button type="button" class="chip ${m.id === selectedMethodId ? 'active' : ''}" onclick="selectMethod('${m.id}')">
+              <span>${escapeHtml(m.name)}</span><span style="font-size:11px; opacity:0.85;">${sub}</span>
+            </button>
+          `;
+        }).join('');
+      }
     }
 
     function selectCategory(id) {
-      selectedCatId = id;
+      if (recordMode === 'income') selectedIncomeCatId = id;
+      else selectedExpenseCatId = id;
       renderSelectors();
     }
 
@@ -1934,6 +2357,7 @@
     }
 
     function updateMethodPreview() {
+      if (recordMode === 'income') return;
       const box = document.getElementById('methodPreviewBox');
       const m = state.paymentMethods.find(x => x.id === selectedMethodId);
       if (!m) { box.style.display = 'none'; return; }
@@ -1957,34 +2381,55 @@
       }
     }
 
+    function updateIncomePreview() {
+      const box = document.getElementById('incomePreviewBox');
+      const accId = document.getElementById('incomeAccountSelect').value;
+      const bank = getBankById(accId);
+      if (!bank) {
+        box.style.display = 'none';
+        return;
+      }
+      box.style.display = 'flex';
+      box.innerHTML = `<div>💰 入帳帳戶：${escapeHtml(getFullBankName(bank))}（目前餘額 $${Number(bank.balance).toLocaleString()}）</div><div style="font-size:12px; opacity:0.9;">✨ 新增後將自動把收入金額加進此帳戶餘額</div>`;
+    }
+
     function startEditTransaction(id) {
       const tx = state.transactions.find(t => t.id === id);
       if (!tx) return;
 
       editingTxId = id;
+      recordMode = tx.type || 'expense';
+
       document.getElementById('amountInput').value = tx.amount;
       document.getElementById('dateInput').value = tx.date;
       document.getElementById('noteInput').value = tx.note || '';
 
-      if (state.categories.some(c => c.id === tx.categoryId)) {
-        selectedCatId = tx.categoryId;
-      }
-      if (state.paymentMethods.some(m => m.id === tx.methodId)) {
-        selectedMethodId = tx.methodId;
+      if (recordMode === 'income') {
+        if (state.categories.some(c => c.id === tx.categoryId && c.type === 'income')) {
+          selectedIncomeCatId = tx.categoryId;
+        }
+        renderRecordFormState();
+        if (tx.linkedAccountId && state.bankAccounts.some(b => b.id === tx.linkedAccountId)) {
+          document.getElementById('incomeAccountSelect').value = tx.linkedAccountId;
+          updateIncomePreview();
+        }
+      } else {
+        if (state.categories.some(c => c.id === tx.categoryId && c.type === 'expense')) {
+          selectedExpenseCatId = tx.categoryId;
+        }
+        if (state.paymentMethods.some(m => m.id === tx.methodId)) {
+          selectedMethodId = tx.methodId;
+        }
+        renderRecordFormState();
       }
 
       const card = document.getElementById('addExpenseCard');
       card.classList.add('editing-card');
-      document.getElementById('expenseFormTitle').textContent = '✏️ 編輯消費紀錄';
-      document.getElementById('expenseSubmitBtn').textContent = '儲存修改';
       document.getElementById('expenseCancelBtn').style.display = 'inline-block';
 
-      renderSelectors();
-      updateMethodPreview();
       renderDailyTransactions();
-
       card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      showToast('已載入消費紀錄，修改完成請按「儲存修改」');
+      showToast('已載入紀錄，修改完成請按「儲存修改」');
     }
 
     function cancelEditTransaction() {
@@ -1995,11 +2440,9 @@
 
       const card = document.getElementById('addExpenseCard');
       card.classList.remove('editing-card');
-      document.getElementById('expenseFormTitle').textContent = '✏️ 新增支出';
-      document.getElementById('expenseSubmitBtn').textContent = '新增記帳';
       document.getElementById('expenseCancelBtn').style.display = 'none';
 
-      updateMethodPreview();
+      renderRecordFormState();
       renderDailyTransactions();
     }
 
@@ -2012,70 +2455,118 @@
       const roundedAmt = Math.round(amount);
       const dateStr = document.getElementById('dateInput').value || getTodayStr();
       const note = document.getElementById('noteInput').value.trim();
-      const cat = state.categories.find(c => c.id === selectedCatId) || state.categories[0];
-      const method = state.paymentMethods.find(m => m.id === selectedMethodId) || state.paymentMethods[0];
-      const bank = method ? getBankById(method.linkedAccountId) : null;
-      const fullBankName = getFullBankName(bank);
-      const billing = calcBillingDates(dateStr, method);
+
+      // 1. 還原舊紀錄對帳戶餘額的影響（若是編輯模式）
+      let preservedReimbAmt = 0;
+      let preservedReimbAccId = null;
+      if (editingTxId) {
+        const oldTx = state.transactions.find(t => t.id === editingTxId);
+        if (oldTx) {
+          if ((oldTx.type || 'expense') === 'income') {
+            if (oldTx.linkedAccountId) {
+              const oldIncBank = getBankById(oldTx.linkedAccountId);
+              if (oldIncBank) oldIncBank.balance -= Number(oldTx.amount);
+            }
+          } else {
+            if (oldTx.methodType === 'debit' && oldTx.linkedAccountId) {
+              const oldExpBank = getBankById(oldTx.linkedAccountId);
+              if (oldExpBank) oldExpBank.balance += Number(oldTx.amount);
+            }
+            preservedReimbAmt = Number(oldTx.reimbursedAmount) || 0;
+            preservedReimbAccId = oldTx.reimburseAccountId || null;
+          }
+        }
+      }
+
+      // 2. 組裝新紀錄並更新帳戶餘額
+      let newTxData = null;
+
+      if (recordMode === 'income') {
+        // 若從支出改成收入，若有舊報銷金額先扣回報銷入帳帳戶
+        if (preservedReimbAmt > 0 && preservedReimbAccId) {
+          const rBank = getBankById(preservedReimbAccId);
+          if (rBank) rBank.balance -= preservedReimbAmt;
+          preservedReimbAmt = 0;
+          preservedReimbAccId = null;
+        }
+
+        const cat = state.categories.find(c => c.id === selectedIncomeCatId)
+          || state.categories.find(c => c.type === 'income');
+        const incAccId = document.getElementById('incomeAccountSelect').value;
+        const incBank = getBankById(incAccId) || state.bankAccounts[0];
+        const fullBankName = getFullBankName(incBank);
+
+        if (incBank) {
+          incBank.balance += roundedAmt;
+        }
+
+        newTxData = {
+          type: 'income',
+          date: dateStr,
+          amount: roundedAmt,
+          reimbursedAmount: 0,
+          reimburseAccountId: null,
+          categoryId: cat ? cat.id : '',
+          categoryName: cat ? cat.name : '收入',
+          categoryIcon: cat ? cat.icon : '💰',
+          methodId: '',
+          methodName: '收入入帳',
+          methodType: 'income',
+          linkedAccountId: incBank ? incBank.id : '',
+          linkedAccountName: fullBankName,
+          dueDateStr: null,
+          closeDateStr: null,
+          note: note
+        };
+      } else {
+        const cat = state.categories.find(c => c.id === selectedExpenseCatId)
+          || state.categories.find(c => c.type === 'expense');
+        const method = state.paymentMethods.find(m => m.id === selectedMethodId) || state.paymentMethods[0];
+        const bank = method ? getBankById(method.linkedAccountId) : null;
+        const fullBankName = getFullBankName(bank);
+        const billing = calcBillingDates(dateStr, method);
+
+        if (method && method.type === 'debit' && bank) {
+          bank.balance -= roundedAmt;
+        }
+
+        newTxData = {
+          type: 'expense',
+          date: dateStr,
+          amount: roundedAmt,
+          reimbursedAmount: preservedReimbAmt,
+          reimburseAccountId: preservedReimbAccId,
+          categoryId: cat ? cat.id : '',
+          categoryName: cat ? cat.name : '未分類',
+          categoryIcon: cat ? cat.icon : '📌',
+          methodId: method ? method.id : '',
+          methodName: method ? method.name : '現金',
+          methodType: method ? method.type : 'debit',
+          linkedAccountId: bank ? bank.id : '',
+          linkedAccountName: fullBankName,
+          dueDateStr: billing ? billing.dueDateStr : null,
+          closeDateStr: billing ? billing.closeDateStr : null,
+          note: note
+        };
+      }
 
       if (editingTxId) {
         const target = state.transactions.find(t => t.id === editingTxId);
-        if (target) {
-          if (target.methodType === 'debit' && target.linkedAccountId) {
-            const oldBank = getBankById(target.linkedAccountId);
-            if (oldBank) oldBank.balance += Number(target.amount);
-          }
-          if (method && method.type === 'debit' && bank) {
-            bank.balance -= roundedAmt;
-          }
-          target.date = dateStr;
-          target.amount = roundedAmt;
-          target.categoryId = cat ? cat.id : '';
-          target.categoryName = cat ? cat.name : '未分類';
-          target.categoryIcon = cat ? cat.icon : '📌';
-          target.methodId = method ? method.id : '';
-          target.methodName = method ? method.name : '現金';
-          target.methodType = method ? method.type : 'debit';
-          target.linkedAccountId = bank ? bank.id : '';
-          target.linkedAccountName = fullBankName;
-          target.dueDateStr = billing ? billing.dueDateStr : null;
-          target.closeDateStr = billing ? billing.closeDateStr : null;
-          target.note = note;
-        }
-
+        if (target) Object.assign(target, newTxData);
         cancelEditTransaction();
         saveState();
 
         const [ty, tm] = dateStr.split('-').map(Number);
         viewYear = ty;
         viewMonth = tm;
-
         renderAll();
-        showToast('已儲存消費修改！');
+        showToast('已儲存修改！');
         return;
-      }
-
-      if (method && method.type === 'debit' && bank) {
-        bank.balance -= roundedAmt;
       }
 
       state.transactions.unshift({
         id: 'tx_' + Date.now(),
-        date: dateStr,
-        amount: roundedAmt,
-        reimbursedAmount: 0,
-        reimburseAccountId: null,
-        categoryId: cat ? cat.id : '',
-        categoryName: cat ? cat.name : '未分類',
-        categoryIcon: cat ? cat.icon : '📌',
-        methodId: method ? method.id : '',
-        methodName: method ? method.name : '現金',
-        methodType: method ? method.type : 'debit',
-        linkedAccountId: bank ? bank.id : '',
-        linkedAccountName: fullBankName,
-        dueDateStr: billing ? billing.dueDateStr : null,
-        closeDateStr: billing ? billing.closeDateStr : null,
-        note: note
+        ...newTxData
       });
 
       document.getElementById('amountInput').value = '';
@@ -2087,23 +2578,30 @@
       viewMonth = tm;
 
       renderAll();
-      showToast('記帳成功！');
+      showToast(recordMode === 'income' ? `已記錄收入 +$${roundedAmt.toLocaleString()}！` : '記帳成功！');
     }
 
     function deleteTransaction(id) {
       const tx = state.transactions.find(t => t.id === id);
       if (!tx) return;
-      if (!confirm('確定要刪除這筆消費紀錄嗎？（相關扣款與報銷餘額將自動復原）')) return;
+      if (!confirm('確定要刪除這筆紀錄嗎？（相關帳戶餘額將自動復原）')) return;
 
       if (editingTxId === id) cancelEditTransaction();
 
-      if (tx.methodType === 'debit' && tx.linkedAccountId) {
-        const bank = getBankById(tx.linkedAccountId);
-        if (bank) bank.balance += Number(tx.amount);
-      }
-      if (Number(tx.reimbursedAmount) > 0 && tx.reimburseAccountId) {
-        const rBank = getBankById(tx.reimburseAccountId);
-        if (rBank) rBank.balance -= Number(tx.reimbursedAmount);
+      if ((tx.type || 'expense') === 'income') {
+        if (tx.linkedAccountId) {
+          const incBank = getBankById(tx.linkedAccountId);
+          if (incBank) incBank.balance -= Number(tx.amount);
+        }
+      } else {
+        if (tx.methodType === 'debit' && tx.linkedAccountId) {
+          const bank = getBankById(tx.linkedAccountId);
+          if (bank) bank.balance += Number(tx.amount);
+        }
+        if (Number(tx.reimbursedAmount) > 0 && tx.reimburseAccountId) {
+          const rBank = getBankById(tx.reimburseAccountId);
+          if (rBank) rBank.balance -= Number(tx.reimbursedAmount);
+        }
       }
 
       state.transactions = state.transactions.filter(t => t.id !== id);
@@ -2115,7 +2613,7 @@
     // ==================== 報銷功能 ====================
     function openReimburseModal(txId) {
       const tx = state.transactions.find(t => t.id === txId);
-      if (!tx) return;
+      if (!tx || (tx.type || 'expense') !== 'expense') return;
       reimbursingTxId = txId;
 
       const title = tx.note ? `${tx.note} (${tx.categoryName})` : tx.categoryName;
@@ -2202,14 +2700,14 @@
       saveReimbursement();
     }
 
-    // ==================== 每日獨立花費明細框 ====================
+    // ==================== 每日獨立收支明細框 ====================
     function renderDailyTransactions() {
       const list = getMonthTransactions(viewYear, viewMonth);
       document.getElementById('txCountLabel').textContent = `${list.length} 筆`;
       const container = document.getElementById('dailyTxContainer');
 
       if (!list.length) {
-        container.innerHTML = '<div class="day-card" style="text-align:center; color:var(--muted); padding:24px 0; font-size:13.5px;">本月尚無消費紀錄</div>';
+        container.innerHTML = '<div class="day-card" style="text-align:center; color:var(--muted); padding:24px 0; font-size:13.5px;">本月尚無收支紀錄</div>';
         return;
       }
 
@@ -2223,12 +2721,50 @@
 
       container.innerHTML = sortedDates.map(dateStr => {
         const dayTxs = grouped[dateStr];
-        const dayTotal = dayTxs.reduce((s, t) => s + getNetAmount(t), 0);
+        const dayExpense = dayTxs
+          .filter(t => (t.type || 'expense') === 'expense')
+          .reduce((s, t) => s + getNetAmount(t), 0);
+        const dayIncome = dayTxs
+          .filter(t => t.type === 'income')
+          .reduce((s, t) => s + Number(t.amount || 0), 0);
+
         const [, mm, dd] = dateStr.split('-');
         const weekday = getWeekdayZh(dateStr);
 
+        const dayHeaderSummary = [
+          dayIncome > 0 ? `<span style="color:#059669;">收 +$${dayIncome.toLocaleString()}</span>` : '',
+          (dayExpense > 0 || dayIncome === 0) ? `<span>支 $${dayExpense.toLocaleString()}</span>` : ''
+        ].filter(Boolean).join(' · ');
+
         const rowsHtml = dayTxs.map(t => {
+          const isIncome = t.type === 'income';
           const title = t.note ? `${escapeHtml(t.note)} (${escapeHtml(t.categoryName)})` : escapeHtml(t.categoryName);
+          const isEditing = t.id === editingTxId;
+
+          if (isIncome) {
+            return `
+              <div class="tx-item ${isEditing ? 'editing-tx' : ''}">
+                <div class="tx-left">
+                  <div class="tx-icon income-icon">${t.categoryIcon || '💰'}</div>
+                  <div class="tx-info">
+                    <div class="tx-title">${title}</div>
+                    <div class="tx-meta">
+                      <span class="income-tag">收入</span>
+                      <span class="acc-tag">存入 ${escapeHtml(t.linkedAccountName || '')}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="tx-right">
+                  <div class="tx-amount is-income">+$${Number(t.amount).toLocaleString()}</div>
+                  <div class="tx-actions">
+                    <button class="mini-btn" onclick="startEditTransaction('${t.id}')">編輯</button>
+                    <button class="del-btn" onclick="deleteTransaction('${t.id}')">刪</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+
           const accBadge = `<span class="acc-tag">${escapeHtml(t.linkedAccountName || '現金')}</span>`;
           let dueBadge = '';
           if (t.dueDateStr) {
@@ -2247,7 +2783,6 @@
             amountHtml = `<span class="tx-orig-strike">$${Number(t.amount).toLocaleString()}</span>$${netAmt.toLocaleString()}`;
           }
 
-          const isEditing = t.id === editingTxId;
           return `
             <div class="tx-item ${isEditing ? 'editing-tx' : ''}">
               <div class="tx-left">
@@ -2281,7 +2816,7 @@
                 <span>${Number(mm)}/${Number(dd)}</span>
                 <span class="day-weekday">${weekday}</span>
               </div>
-              <div class="day-total-label">當日實付 $${dayTotal.toLocaleString()}</div>
+              <div class="day-totals-wrap">${dayHeaderSummary}</div>
             </div>
             <div>${rowsHtml}</div>
           </div>
@@ -2296,7 +2831,7 @@
 
       const allBanks = getHierarchicalBankAccounts();
 
-      // 1. 一鍵存錢區塊渲染（逐一顯示來源 ➔ 目標、單筆存入按鈕 + 底部全部一鍵存入）
+      // 1. 一鍵存錢區塊渲染
       const validRules = (state.savingsPlan || []).filter(r => getBankById(r.targetAccountId) && Number(r.amount) > 0);
       const previewContainer = document.getElementById('savingsPlanPreviewList');
 
@@ -2425,13 +2960,9 @@
     function goToSavingsManage() {
       const manageNavBtn = document.getElementById('nav-manage');
       switchTab('manage', manageNavBtn);
-      setTimeout(() => {
-        const sec = document.getElementById('savingsManageSection');
-        if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 60);
+      openManageSubView('savings');
     }
 
-    // 執行單筆存錢項目
     function executeSingleSavings(ruleId) {
       const r = (state.savingsPlan || []).find(x => x.id === ruleId);
       if (!r) return;
@@ -2485,7 +3016,6 @@
       showToast(`已存入 $${amt.toLocaleString()}：${srcName} ➔ ${tgtName}`);
     }
 
-    // 執行全部一鍵存入
     function executeAllSavings() {
       const validRules = (state.savingsPlan || []).filter(r => getBankById(r.targetAccountId) && Number(r.amount) > 0);
       if (!validRules.length) {
@@ -2550,7 +3080,11 @@
     // ==================== 財產趨勢圖 ====================
     function setTrendRange(range, btnEl) {
       trendRange = range;
-      document.querySelectorAll('.range-pill').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.range-pill').forEach(b => {
+        if (b.parentElement && b.parentElement.parentElement.contains(document.getElementById('assetTrendCanvas'))) {
+          b.classList.remove('active');
+        }
+      });
       btnEl.classList.add('active');
       renderAssetTrendChart();
     }
@@ -2561,11 +3095,15 @@
 
       const dailyNetOutflow = {};
       state.transactions.forEach(t => {
-        if (t.methodType === 'debit') {
-          dailyNetOutflow[t.date] = (dailyNetOutflow[t.date] || 0) + Number(t.amount);
-        }
-        if (Number(t.reimbursedAmount) > 0) {
-          dailyNetOutflow[t.date] = (dailyNetOutflow[t.date] || 0) - Number(t.reimbursedAmount);
+        if (t.type === 'income') {
+          dailyNetOutflow[t.date] = (dailyNetOutflow[t.date] || 0) - Number(t.amount);
+        } else {
+          if (t.methodType === 'debit') {
+            dailyNetOutflow[t.date] = (dailyNetOutflow[t.date] || 0) + Number(t.amount);
+          }
+          if (Number(t.reimbursedAmount) > 0) {
+            dailyNetOutflow[t.date] = (dailyNetOutflow[t.date] || 0) - Number(t.reimbursedAmount);
+          }
         }
       });
       state.transfers.forEach(tr => {
@@ -2869,7 +3407,7 @@
       const billMap = {};
 
       state.transactions.forEach(t => {
-        if (!t.dueDateStr) return;
+        if ((t.type || 'expense') !== 'expense' || !t.dueDateStr) return;
         const key = `${t.methodName}__${t.dueDateStr}`;
         if (!billMap[key]) {
           billMap[key] = {
@@ -2957,14 +3495,25 @@
     }
 
     // ==================== 分頁 3：統計 ====================
-    function renderStatsPage() {
-      const monthTxs = getMonthTransactions(viewYear, viewMonth);
-      renderDonutChart(monthTxs);
-      renderBarList('methodSummaryList', monthTxs, t => t.methodName);
-      renderBarList('bankSpendSummaryList', monthTxs, t => t.linkedAccountName || '未指定');
+    function setStatsPieMode(mode) {
+      statsPieMode = mode;
+      document.getElementById('statsPieExpBtn').className = `range-pill ${mode === 'expense' ? 'active' : ''}`;
+      document.getElementById('statsPieIncBtn').className = `range-pill ${mode === 'income' ? 'active' : ''}`;
+      document.getElementById('pieChartTitle').textContent = mode === 'income' ? '📊 本月收入來源佔比' : '📊 本月支出佔比';
+      renderStatsPage();
     }
 
-    function renderDonutChart(monthTxs) {
+    function renderStatsPage() {
+      const monthTxs = getMonthTransactions(viewYear, viewMonth);
+      const expenseTxs = monthTxs.filter(t => (t.type || 'expense') === 'expense');
+      const incomeTxs = monthTxs.filter(t => t.type === 'income');
+
+      renderDonutChart(statsPieMode === 'income' ? incomeTxs : expenseTxs);
+      renderBarList('methodSummaryList', expenseTxs, t => t.methodName);
+      renderBarList('bankSpendSummaryList', expenseTxs, t => t.linkedAccountName || '未指定');
+    }
+
+    function renderDonutChart(txs) {
       const canvas = document.getElementById('pieCanvas');
       const dpr = window.devicePixelRatio || 1;
       const size = 220;
@@ -2977,10 +3526,10 @@
       ctx.clearRect(0, 0, size, size);
 
       const map = {};
-      monthTxs.forEach(t => {
+      txs.forEach(t => {
         const key = t.categoryName || '其他';
         if (!map[key]) {
-          const catObj = state.categories.find(c => c.name === key);
+          const catObj = state.categories.find(c => c.name === key && (c.type || 'expense') === statsPieMode);
           map[key] = { name: key, icon: t.categoryIcon || '📌', color: catObj?.color || '#64748b', total: 0 };
         }
         map[key].total += getNetAmount(t);
@@ -3041,11 +3590,11 @@
       }).join('');
     }
 
-    function renderBarList(containerId, monthTxs, keyFn) {
+    function renderBarList(containerId, txs, keyFn) {
       const container = document.getElementById(containerId);
-      const total = monthTxs.reduce((s, t) => s + getNetAmount(t), 0);
+      const total = txs.reduce((s, t) => s + getNetAmount(t), 0);
       const map = {};
-      monthTxs.forEach(t => {
+      txs.forEach(t => {
         const k = keyFn(t);
         map[k] = (map[k] || 0) + getNetAmount(t);
       });
@@ -3070,7 +3619,44 @@
       }).join('');
     }
 
-    // ==================== 分頁 4：管理（配色、存錢規則、帳戶、扣款方式、快記、分類） ====================
+    // ==================== 分頁 4：管理選單與子頁面切換 ====================
+    const SUBVIEW_TITLES = {
+      themes: '🎨 網頁配色組合',
+      savings: '💰 一鍵存錢分配規則',
+      banks: '🏦 資金帳戶與子帳戶',
+      methods: '💳 扣款方式 / 信用卡',
+      presets: '⚡ 常用快記按鈕',
+      categories: '🏷️ 收支分類管理',
+      backup: '💾 本機資料備份與還原'
+    };
+
+    function openManageSubView(key) {
+      activeManageSubView = key;
+      document.getElementById('manage-menu').style.display = 'none';
+      document.getElementById('manageSubHeader').style.display = 'flex';
+      document.getElementById('manageSubTitle').textContent = SUBVIEW_TITLES[key] || '設定';
+
+      document.querySelectorAll('.manage-subview').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById('subview-' + key);
+      if (target) target.classList.add('active');
+    }
+
+    function closeManageSubView() {
+      activeManageSubView = null;
+      document.getElementById('manage-menu').style.display = 'block';
+      document.getElementById('manageSubHeader').style.display = 'none';
+      document.querySelectorAll('.manage-subview').forEach(el => el.classList.remove('active'));
+    }
+
+    function setCatManageType(type) {
+      catManageType = type;
+      if (editingCatId) cancelEditCategory();
+      document.getElementById('catManageExpTab').className = `mode-tab-btn ${type === 'expense' ? 'active-expense' : ''}`;
+      document.getElementById('catManageIncTab').className = `mode-tab-btn ${type === 'income' ? 'active-income' : ''}`;
+      document.getElementById('catFormTitle').textContent = type === 'income' ? '＋ 新增收入分類' : '＋ 新增支出分類';
+      renderManagePage();
+    }
+
     function renderManagePage() {
       const prevSavingsSource = document.getElementById('newSavingsSourceSelect').value;
       const prevSavingsAcc = document.getElementById('newSavingsAccountSelect').value;
@@ -3079,14 +3665,22 @@
       const prevPresetCat = document.getElementById('newPresetCat').value;
       const prevPresetMethod = document.getElementById('newPresetMethod').value;
 
-      // 0. 網頁配色組合渲染
+      // 更新主選單右側計數膠囊
       const activeTheme = THEMES.find(t => t.id === state.themeId) || THEMES[0];
+      document.getElementById('menuThemeBadge').textContent = activeTheme.name;
+      document.getElementById('menuSavingsBadge').textContent = `${(state.savingsPlan || []).length} 項`;
+      document.getElementById('menuBanksBadge').textContent = `${state.bankAccounts.length} 個`;
+      document.getElementById('menuMethodsBadge').textContent = `${state.paymentMethods.length} 張`;
+      document.getElementById('menuPresetsBadge').textContent = `${state.presets.length} 個`;
+      document.getElementById('menuCatsBadge').textContent = `${state.categories.length} 個`;
+
+      // 0. 網頁配色組合渲染
       document.getElementById('currentThemeBadge').textContent = activeTheme.name;
       document.getElementById('themeSelectorGrid').innerHTML = THEMES.map(t => {
         const isActive = t.id === activeTheme.id;
         return `
           <button type="button" class="theme-option ${isActive ? 'active' : ''}" onclick="selectTheme('${t.id}')">
-            <span style="font-size:13px; font-weight:700; color:var(--text);">${escapeHtml(t.name)}</span>
+            <span style="font-size:14px; font-weight:700; color:var(--text);">${escapeHtml(t.name)}</span>
             <span class="theme-swatches">
               ${t.swatches.map(hex => `<span class="swatch-dot" style="background:${hex};"></span>`).join('')}
             </span>
@@ -3096,7 +3690,7 @@
 
       const allBanks = getHierarchicalBankAccounts();
 
-      // 1. 一鍵存錢分配規則管理（顯示 來源 ➔ 目標）
+      // 1. 一鍵存錢分配規則管理
       document.getElementById('manageSavingsList').innerHTML = (state.savingsPlan || []).map(r => {
         const srcLabel = getSavingsSourceLabel(r.sourceAccountId);
         const b = getBankById(r.targetAccountId);
@@ -3191,9 +3785,10 @@
       }
 
       // 4. 快記清單
+      const expCats = state.categories.filter(c => (c.type || 'expense') === 'expense');
       document.getElementById('managePresetList').innerHTML = state.presets.map(p => {
         const m = state.paymentMethods.find(x => x.id === p.methodId);
-        const c = state.categories.find(x => x.id === p.categoryId);
+        const c = expCats.find(x => x.id === p.categoryId);
         const isEditing = p.id === editingPresetId;
         return `
           <div class="manage-item ${isEditing ? 'editing-item' : ''}">
@@ -3209,19 +3804,20 @@
         `;
       }).join('');
 
-      document.getElementById('newPresetCat').innerHTML = state.categories
+      document.getElementById('newPresetCat').innerHTML = expCats
         .map(c => `<option value="${c.id}">${c.icon} ${escapeHtml(c.name)}</option>`).join('');
       document.getElementById('newPresetMethod').innerHTML = state.paymentMethods
         .map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
-      if (state.categories.some(c => c.id === prevPresetCat)) {
+      if (expCats.some(c => c.id === prevPresetCat)) {
         document.getElementById('newPresetCat').value = prevPresetCat;
       }
       if (state.paymentMethods.some(m => m.id === prevPresetMethod)) {
         document.getElementById('newPresetMethod').value = prevPresetMethod;
       }
 
-      // 5. 分類清單
-      document.getElementById('manageCatList').innerHTML = state.categories.map(c => {
+      // 5. 收支分類清單（依目前選中的支出/收入篩選）
+      const shownCats = state.categories.filter(c => (c.type || 'expense') === catManageType);
+      document.getElementById('manageCatList').innerHTML = shownCats.map(c => {
         const isEditing = c.id === editingCatId;
         return `
           <div class="manage-item ${isEditing ? 'editing-item' : ''}">
@@ -3629,7 +4225,7 @@
       showToast('已刪除快記按鈕');
     }
 
-    // ---- 消費分類：編輯、儲存、取消、刪除 ----
+    // ---- 收支分類：編輯、儲存、取消、刪除 ----
     function startEditCategory(id) {
       const c = state.categories.find(x => x.id === id);
       if (!c) return;
@@ -3654,7 +4250,7 @@
       document.getElementById('newCatIcon').value = '';
       document.getElementById('newCatName').value = '';
       document.getElementById('catFormBox').classList.remove('editing-form');
-      document.getElementById('catFormTitle').textContent = '＋ 新增消費分類';
+      document.getElementById('catFormTitle').textContent = catManageType === 'income' ? '＋ 新增收入分類' : '＋ 新增支出分類';
       const btn = document.getElementById('catSubmitBtn');
       btn.textContent = '新增分類';
       btn.classList.remove('save-mode');
@@ -3663,7 +4259,7 @@
     }
 
     function saveCategory() {
-      const icon = document.getElementById('newCatIcon').value.trim() || '📌';
+      const icon = document.getElementById('newCatIcon').value.trim() || (catManageType === 'income' ? '💰' : '📌');
       const name = document.getElementById('newCatName').value.trim();
       if (!name) { showToast('請輸入分類名稱'); return; }
 
@@ -3686,7 +4282,7 @@
       } else {
         const palette = ['#06b6d4', '#ec4899', '#84cc16', '#f97316', '#6366f1', '#14b8a6'];
         const color = palette[state.categories.length % palette.length];
-        state.categories.push({ id: 'cat_' + Date.now(), name, icon, color });
+        state.categories.push({ id: 'cat_' + Date.now(), type: catManageType, name, icon, color });
         document.getElementById('newCatIcon').value = '';
         document.getElementById('newCatName').value = '';
         saveState();
@@ -3696,7 +4292,13 @@
     }
 
     function deleteCategory(id) {
-      if (state.categories.length <= 1) { showToast('至少需保留一個分類'); return; }
+      const target = state.categories.find(c => c.id === id);
+      const tType = target ? (target.type || 'expense') : 'expense';
+      const sameTypeCount = state.categories.filter(c => (c.type || 'expense') === tType).length;
+      if (sameTypeCount <= 1) {
+        showToast(`至少需保留一個${tType === 'income' ? '收入' : '支出'}分類`);
+        return;
+      }
       if (editingCatId === id) cancelEditCategory();
       state.categories = state.categories.filter(c => c.id !== id);
       saveState();
@@ -3706,18 +4308,20 @@
 
     // ==================== 匯出與還原 ====================
     function exportCSV() {
-      const header = ['消費日期', '分類', '扣款方式', '連結扣款帳戶', '預計結帳日', '預計繳費日', '原始金額', '報銷金額', '實付淨額', '報銷入帳帳戶', '備註'];
+      const header = ['日期', '收支類型', '分類', '方式 / 來源', '連結 / 入帳帳戶', '預計結帳日', '預計繳費日', '原始金額', '報銷金額', '實付 / 入帳淨額', '報銷入帳帳戶', '備註'];
       const rows = state.transactions.map(t => {
+        const isInc = t.type === 'income';
         const rBank = t.reimburseAccountId ? getFullBankName(getBankById(t.reimburseAccountId)) : '';
         return [
           t.date,
+          isInc ? '收入' : '支出',
           t.categoryName,
-          t.methodName,
+          isInc ? '收入入帳' : t.methodName,
           t.linkedAccountName || '',
           t.closeDateStr || '',
           t.dueDateStr || '',
           t.amount,
-          Number(t.reimbursedAmount) || 0,
+          isInc ? 0 : (Number(t.reimbursedAmount) || 0),
           getNetAmount(t),
           rBank,
           `"${(t.note || '').replace(/"/g, '""')}"`
@@ -3725,7 +4329,7 @@
       });
 
       const csvContent = '\uFEFF' + [header.join(','), ...rows].join('\n');
-      downloadFile(csvContent, `記帳明細_${getTodayStr()}.csv`, 'text/csv;charset=utf-8;');
+      downloadFile(csvContent, `收支明細_${getTodayStr()}.csv`, 'text/csv;charset=utf-8;');
       showToast('已匯出 Excel CSV');
     }
 
@@ -3750,12 +4354,17 @@
           if (!Array.isArray(state.assetHistory)) state.assetHistory = [];
           if (!Array.isArray(state.savingsPlan)) state.savingsPlan = [];
           state.bankAccounts = state.bankAccounts.map(b => ({ ...b, parentId: b.parentId || null }));
+          state.categories = state.categories.map(c => ({ ...c, type: c.type || 'expense' }));
+          if (!state.categories.some(c => c.type === 'income')) {
+            state.categories.push(...JSON.parse(JSON.stringify(DEFAULT_INCOME_CATEGORIES)));
+          }
           state.savingsPlan = state.savingsPlan.map(r => ({
             ...r,
             sourceAccountId: r.sourceAccountId || data.savingsSourceId || 'EXTERNAL_SALARY'
           }));
           state.transactions = state.transactions.map(t => ({
             ...t,
+            type: t.type || 'expense',
             reimbursedAmount: Number(t.reimbursedAmount) || 0,
             reimburseAccountId: t.reimburseAccountId || null
           }));
@@ -3791,6 +4400,7 @@
       if (btnEl) btnEl.classList.add('active');
       if (tabName === 'stats') renderStatsPage();
       if (tabName === 'accounts') renderAccountsPage();
+      if (tabName === 'manage') closeManageSubView();
     }
 
     function escapeHtml(str) {
