@@ -625,7 +625,7 @@
           <div class="menu-item-left">
             <div class="menu-item-icon">🎨</div>
             <div>
-              <div class="menu-item-title">網頁配色組合</div>
+              <div class="menu-item-title">主題顏色</div>
               <div class="menu-item-desc">切換主題色票與圓角風格</div>
             </div>
           </div>
@@ -639,7 +639,7 @@
           <div class="menu-item-left">
             <div class="menu-item-icon">💰</div>
             <div>
-              <div class="menu-item-title">一鍵存錢分配規則</div>
+              <div class="menu-item-title">設定一鍵存錢</div>
               <div class="menu-item-desc">設定各存錢項目的扣款來源與目標</div>
             </div>
           </div>
@@ -727,7 +727,7 @@
       <div id="subview-themes" class="manage-subview">
         <div class="section-card" style="margin-top:0;">
           <div class="section-title">
-            <span>🎨 選擇網頁配色組合</span>
+            <span>🎨 選擇主題顏色</span>
             <span id="currentThemeBadge" style="font-size:12px; color:var(--primary-dark); font-weight:700;">經典藍紫</span>
           </div>
           <div id="themeSelectorGrid" class="theme-grid"></div>
@@ -736,7 +736,7 @@
 
       <div id="subview-savings" class="manage-subview">
         <div class="section-card" style="margin-top:0;">
-          <div class="section-title"><span>💰 一鍵存錢分配規則</span></div>
+          <div class="section-title"><span>💰 設定一鍵存錢</span></div>
           <div id="manageSavingsList"></div>
           <div id="savingsFormBox" class="inline-form">
             <div id="savingsFormTitle" style="font-size:13px; font-weight:700;">＋ 新增存錢分配項目</div>
@@ -868,7 +868,7 @@
         <div class="section-card" style="margin-top:0;">
           <div class="section-title"><span>💾 本機資料備份與還原</span></div>
           <p style="font-size:12.5px; color:var(--muted); margin-top:0;">
-            所有收支帳本、帳戶餘額、配色與存錢設定皆存於本機瀏覽器，完全離線運作。建議定期下載 JSON 備份。
+            所有收支帳本、帳戶餘額、主題顏色與存錢設定皆存於本機瀏覽器，完全離線運作。建議定期下載 JSON 備份。
           </p>
           <button class="btn-outline-full" onclick="exportCSV()">📥 匯出 Excel 明細 (.csv)</button>
           <button class="btn-outline-full" onclick="exportJSON()">📦 匯出完整設定與帳本備份 (.json)</button>
@@ -1104,7 +1104,7 @@
       saveState();
       renderAll();
       const theme = THEMES.find(t => t.id === themeId);
-      if (theme) showToast(`已切換為「${theme.name}」配色`);
+      if (theme) showToast(`已切換為「${theme.name}」主題顏色`);
     }
 
     function getTotalAssets() {
@@ -2864,7 +2864,7 @@
 
     // ==================== 分頁 4：管理選單與子頁面 ====================
     const SUBVIEW_TITLES = {
-      themes: '🎨 網頁配色組合', savings: '💰 一鍵存錢分配規則', banks: '🏦 資金帳戶與子帳戶',
+      themes: '🎨 主題顏色', savings: '💰 設定一鍵存錢', banks: '🏦 資金帳戶與子帳戶',
       methods: '💳 扣款方式 / 信用卡', presets: '⚡ 常用快記按鈕', categories: '🏷️ 收支分類管理', backup: '💾 本機資料備份與還原'
     };
 
