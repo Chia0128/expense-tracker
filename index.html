@@ -143,14 +143,22 @@
     .save-single-btn:active { background: var(--primary-dark); color: #fff; }
 
     .bank-group { margin-bottom: 10px; }
-    .bank-card { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: var(--primary-light); border: 1px solid var(--border); border-radius: calc(var(--radius) - 4px); }
+    .bank-card { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: var(--primary-light); border: 1px solid var(--border); border-radius: calc(var(--radius) - 4px); cursor: pointer; transition: transform 0.1s, border-color 0.15s; }
+    .bank-card:active { transform: scale(0.99); border-color: var(--primary-dark); }
     .sub-bank-list { margin-left: 16px; margin-top: 6px; padding-left: 10px; border-left: 2.5px solid var(--primary); display: flex; flex-direction: column; gap: 6px; }
-    .sub-bank-card { display: flex; justify-content: space-between; align-items: center; padding: 9px 11px; background: var(--card); border: 1px solid var(--border); border-radius: calc(var(--radius) - 6px); }
+    .sub-bank-card { display: flex; justify-content: space-between; align-items: center; padding: 9px 11px; background: var(--card); border: 1px solid var(--border); border-radius: calc(var(--radius) - 6px); cursor: pointer; transition: transform 0.1s, border-color 0.15s; }
+    .sub-bank-card:active { transform: scale(0.99); border-color: var(--primary-dark); }
     .bank-name { font-size: 14.5px; font-weight: 700; }
     .sub-bank-name { font-size: 13.5px; font-weight: 700; color: var(--primary-dark); }
     .bank-linked { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
     .bank-group-total { display: inline-block; margin-top: 4px; font-size: 11px; font-weight: 700; color: var(--primary-dark); background: var(--card); border: 1px solid var(--border); padding: 1px 7px; border-radius: 6px; }
     .bank-balance { font-size: 17px; font-weight: 800; color: var(--text); text-align: right; }
+
+    /* 帳戶專屬明細子頁面 */
+    .filter-pills-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; margin-bottom: 10px; }
+    .filter-pills-scroll::-webkit-scrollbar { display: none; }
+    .filter-pill { flex: 0 0 auto; border: 1.5px solid var(--border); background: var(--card); color: var(--muted); font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px; cursor: pointer; }
+    .filter-pill.active { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 
     .range-pills { display: flex; gap: 5px; }
     .range-pill { border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 11.5px; font-weight: 700; padding: 4px 9px; border-radius: 999px; cursor: pointer; }
@@ -462,7 +470,7 @@
         <div class="section-card">
           <div class="section-title">
             <span>🏦 帳戶與子帳戶總覽</span>
-            <span style="font-size:12px; color:var(--muted); font-weight:400;">可隨時校準餘額</span>
+            <span style="font-size:12px; color:var(--muted); font-weight:400;">點擊帳戶看過去明細</span>
           </div>
           <div id="bankAccountOverviewList"></div>
         </div>
@@ -481,7 +489,7 @@
         </div>
       </div>
 
-      <!-- 點擊進入的「一鍵存錢 / 轉帳」子畫面 -->
+      <!-- 點擊進入的「一鍵存錢 / 轉帳 / 單一帳戶過去明細」子畫面 -->
       <div id="accountsSubViewWrap" style="display:none;">
         <div class="subview-back-bar">
           <button type="button" class="back-btn" onclick="closeAccountsSubView()">‹ 返回帳戶總覽</button>
@@ -531,6 +539,44 @@
               <input type="text" id="transferNoteInput" placeholder="例如：提領現金、撥入緊急備用金..." />
             </div>
             <button class="btn-primary" onclick="executeTransfer()">確認轉帳</button>
+          </div>
+        </div>
+
+        <!-- 子畫面 3：單一帳戶過去消費與異動明細 -->
+        <div id="acc-subview-detail" style="display:none;">
+          <div class="section-card" style="margin-top:0;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div>
+                <div id="detailBankName" style="font-size:16px; font-weight:800; color:var(--text);">帳戶名稱</div>
+                <div id="detailBankSubInfo" style="font-size:12px; color:var(--muted); margin-top:3px;">主帳戶</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:11.5px; color:var(--muted); font-weight:600;">目前餘額</div>
+                <div id="detailBankBalance" style="font-size:22px; font-weight:800; color:var(--primary-dark);">$0</div>
+              </div>
+            </div>
+
+            <!-- 若有子帳戶，顯示「僅看主帳戶 / 含所有子帳戶」切換 -->
+            <div id="detailSubToggleWrap" class="mode-switch" style="margin-top:12px; margin-bottom:0; display:none;">
+              <button type="button" id="detailOnlyMainBtn" class="mode-tab-btn active-expense" onclick="setDetailIncludeSub(false)">僅看主帳戶</button>
+              <button type="button" id="detailIncludeSubBtn" class="mode-tab-btn" onclick="setDetailIncludeSub(true)">含所有子帳戶</button>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-title" style="margin-bottom:8px;">
+              <span>📜 過去消費與帳務明細</span>
+              <span id="detailCountBadge" style="font-size:12px; color:var(--muted); font-weight:600;">0 筆</span>
+            </div>
+
+            <div class="filter-pills-scroll" id="detailFilterPills">
+              <button type="button" class="filter-pill active" onclick="setDetailFilter('all', this)">全部明細</button>
+              <button type="button" class="filter-pill" onclick="setDetailFilter('expense', this)">支出消費</button>
+              <button type="button" class="filter-pill" onclick="setDetailFilter('income', this)">收入／報銷</button>
+              <button type="button" class="filter-pill" onclick="setDetailFilter('transfer', this)">轉帳／存錢</button>
+            </div>
+
+            <div id="detailHistoryList"></div>
           </div>
         </div>
       </div>
@@ -972,6 +1018,11 @@
     let editingPresetId = null;
     let editingCatId = null;
 
+    // 單一帳戶過去明細檢視狀態
+    let activeDetailBankId = null;
+    let detailIncludeSub = false;
+    let detailFilterType = 'all';
+
     let catManageType = 'expense';
     let statsPieMode = 'expense';
     let trendRange = '7d';
@@ -1164,23 +1215,271 @@
       renderDailyTransactions();
     }
 
-    // ==================== 帳戶子畫面開關（一鍵存錢 / 轉帳） ====================
+    // ==================== 帳戶子畫面開關（一鍵存錢 / 轉帳 / 單一帳戶過去明細） ====================
     function openAccountsSubView(viewKey) {
       document.getElementById('accountsMainView').style.display = 'none';
       document.getElementById('accountsSubViewWrap').style.display = 'block';
       document.getElementById('acc-subview-savings').style.display = viewKey === 'savings' ? 'block' : 'none';
       document.getElementById('acc-subview-transfer').style.display = viewKey === 'transfer' ? 'block' : 'none';
-      document.getElementById('accountsSubViewTitle').textContent =
-        viewKey === 'savings' ? '一鍵存錢（發薪分配）' : '帳戶 / 子帳戶間轉帳';
+      document.getElementById('acc-subview-detail').style.display = viewKey === 'detail' ? 'block' : 'none';
+
+      if (viewKey === 'savings') {
+        activeDetailBankId = null;
+        document.getElementById('accountsSubViewTitle').textContent = '一鍵存錢（發薪分配）';
+      } else if (viewKey === 'transfer') {
+        activeDetailBankId = null;
+        document.getElementById('accountsSubViewTitle').textContent = '帳戶 / 子帳戶間轉帳';
+      } else if (viewKey === 'detail') {
+        const b = getBankById(activeDetailBankId);
+        document.getElementById('accountsSubViewTitle').textContent = b ? `${b.name}・歷史明細` : '帳戶歷史明細';
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function closeAccountsSubView() {
+      activeDetailBankId = null;
       document.getElementById('accountsSubViewWrap').style.display = 'none';
       document.getElementById('acc-subview-savings').style.display = 'none';
       document.getElementById('acc-subview-transfer').style.display = 'none';
+      document.getElementById('acc-subview-detail').style.display = 'none';
       document.getElementById('accountsMainView').style.display = 'block';
       renderAssetTrendChart();
+    }
+
+    // ==================== 點開單一帳戶看過去消費與異動明細 ====================
+    function openAccountDetail(bankId) {
+      const bank = getBankById(bankId);
+      if (!bank) return;
+      activeDetailBankId = bankId;
+      detailIncludeSub = false;
+      detailFilterType = 'all';
+
+      document.querySelectorAll('#detailFilterPills .filter-pill').forEach((btn, idx) => {
+        btn.classList.toggle('active', idx === 0);
+      });
+
+      openAccountsSubView('detail');
+      renderAccountDetailView();
+    }
+
+    function setDetailIncludeSub(val) {
+      detailIncludeSub = val;
+      renderAccountDetailView();
+    }
+
+    function setDetailFilter(filterType, btnEl) {
+      detailFilterType = filterType;
+      document.querySelectorAll('#detailFilterPills .filter-pill').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderAccountDetailView();
+    }
+
+    function editTxFromAccountDetail(txId) {
+      switchTab('record', document.getElementById('nav-record'));
+      startEditTransaction(txId);
+    }
+
+    function renderAccountDetailView() {
+      if (!activeDetailBankId) return;
+      const bank = getBankById(activeDetailBankId);
+      if (!bank) {
+        closeAccountsSubView();
+        return;
+      }
+
+      const children = state.bankAccounts.filter(c => c.parentId === bank.id);
+      const hasChildren = children.length > 0;
+      const targetIds = new Set([bank.id]);
+      if (hasChildren && detailIncludeSub) {
+        children.forEach(c => targetIds.add(c.id));
+      }
+
+      document.getElementById('detailBankName').textContent = getFullBankName(bank);
+      if (hasChildren) {
+        document.getElementById('detailSubToggleWrap').style.display = 'grid';
+        document.getElementById('detailOnlyMainBtn').className = `mode-tab-btn ${!detailIncludeSub ? 'active-expense' : ''}`;
+        document.getElementById('detailIncludeSubBtn').className = `mode-tab-btn ${detailIncludeSub ? 'active-expense' : ''}`;
+
+        const combinedBal = Number(bank.balance) + children.reduce((s, c) => s + Number(c.balance), 0);
+        document.getElementById('detailBankBalance').textContent =
+          `$${(detailIncludeSub ? combinedBal : Number(bank.balance)).toLocaleString()}`;
+        document.getElementById('detailBankSubInfo').textContent = detailIncludeSub
+          ? `主帳戶 + ${children.length} 個子帳戶合併檢視`
+          : `主帳戶（含 ${children.length} 個子帳戶合計 $${combinedBal.toLocaleString()}）`;
+      } else {
+        document.getElementById('detailSubToggleWrap').style.display = 'none';
+        document.getElementById('detailBankBalance').textContent = `$${Number(bank.balance).toLocaleString()}`;
+        document.getElementById('detailBankSubInfo').textContent = bank.parentId
+          ? `子帳戶（隸屬：${getBankById(bank.parentId)?.name || '主帳戶'}）`
+          : '獨立主帳戶';
+      }
+
+      const entries = [];
+
+      // 1. 收集收支紀錄（即時扣款、連結信用卡刷卡、收入入帳、報銷退款入帳）
+      state.transactions.forEach(t => {
+        const isIncome = (t.type || 'expense') === 'income';
+        if (isIncome) {
+          if (targetIds.has(t.linkedAccountId)) {
+            const subTag = (detailIncludeSub && t.linkedAccountId !== bank.id)
+              ? `<span class="acc-tag">${escapeHtml(getBankById(t.linkedAccountId)?.name || '')}</span>`
+              : '';
+            entries.push({
+              date: t.date,
+              kind: 'income',
+              icon: t.categoryIcon || '💰',
+              isIncomeIcon: true,
+              title: t.note ? `${t.note} (${t.categoryName})` : t.categoryName,
+              metaHtml: `<span class="income-tag">收入</span>${subTag}`,
+              amountHtml: `+$${Number(t.amount).toLocaleString()}`,
+              amountClass: 'is-income',
+              txId: t.id
+            });
+          }
+        } else {
+          // 消費支出（包含即時扣款與連結信用卡刷卡）
+          if (targetIds.has(t.linkedAccountId)) {
+            const isCredit = t.methodType === 'credit';
+            const typeTag = isCredit
+              ? `<span class="due-tag">信用卡</span>`
+              : `<span class="acc-tag">即時扣款</span>`;
+            const subTag = (detailIncludeSub && t.linkedAccountId !== bank.id)
+              ? `<span class="acc-tag">${escapeHtml(getBankById(t.linkedAccountId)?.name || '')}</span>`
+              : '';
+            const reimbNote = Number(t.reimbursedAmount) > 0
+              ? `<span class="reimb-tag">已報銷 $${Number(t.reimbursedAmount).toLocaleString()}</span>`
+              : '';
+            entries.push({
+              date: t.date,
+              kind: 'expense',
+              icon: t.categoryIcon || '📌',
+              isIncomeIcon: false,
+              title: t.note ? `${t.note} (${t.categoryName})` : t.categoryName,
+              metaHtml: `<span>${escapeHtml(t.methodName)}</span>${typeTag}${subTag}${reimbNote}`,
+              amountHtml: `-$${Number(t.amount).toLocaleString()}`,
+              amountClass: '',
+              txId: t.id
+            });
+          }
+          // 報銷退回入帳到此帳戶
+          if (Number(t.reimbursedAmount) > 0 && targetIds.has(t.reimburseAccountId)) {
+            const subTag = (detailIncludeSub && t.reimburseAccountId !== bank.id)
+              ? `<span class="acc-tag">${escapeHtml(getBankById(t.reimburseAccountId)?.name || '')}</span>`
+              : '';
+            entries.push({
+              date: t.date,
+              kind: 'income',
+              icon: '🧾',
+              isIncomeIcon: true,
+              title: `報銷入帳：${t.note || t.categoryName}`,
+              metaHtml: `<span class="reimb-tag">消費報銷</span>${subTag}<span>原消費 $${Number(t.amount).toLocaleString()}</span>`,
+              amountHtml: `+$${Number(t.reimbursedAmount).toLocaleString()}`,
+              amountClass: 'is-income',
+              txId: t.id
+            });
+          }
+        }
+      });
+
+      // 2. 收集信用卡已繳清帳單扣款紀錄
+      Object.entries(state.paidBills || {}).forEach(([billKey, pb]) => {
+        if (!pb || !targetIds.has(pb.bankId)) return;
+        const [methodName, dueDateStr] = billKey.split('__');
+        const subTag = (detailIncludeSub && pb.bankId !== bank.id)
+          ? `<span class="acc-tag">${escapeHtml(getBankById(pb.bankId)?.name || '')}</span>`
+          : '';
+        entries.push({
+          date: pb.paidDate || dueDateStr || getTodayStr(),
+          kind: 'transfer',
+          icon: '💳',
+          isIncomeIcon: false,
+          title: `繳清信用卡帳單：${methodName || '信用卡'}`,
+          metaHtml: `<span class="due-tag">帳單扣款</span>${subTag}${dueDateStr ? `<span>${dueDateStr.replace(/-/g, '/')} 期</span>` : ''}`,
+          amountHtml: `-$${Number(pb.amount).toLocaleString()}`,
+          amountClass: '',
+          txId: null
+        });
+      });
+
+      // 3. 收集轉帳與一鍵存錢紀錄
+      state.transfers.forEach(tr => {
+        const fromIn = targetIds.has(tr.fromAccountId);
+        const toIn = targetIds.has(tr.toAccountId);
+        if (!fromIn && !toIn) return;
+
+        if (fromIn && toIn) {
+          entries.push({
+            date: tr.date,
+            kind: 'transfer',
+            icon: '🔄',
+            isIncomeIcon: false,
+            title: `內部互轉：${tr.fromAccountName} → ${tr.toAccountName}`,
+            metaHtml: `<span class="acc-tag">內部轉帳</span>${tr.note ? `<span>${escapeHtml(tr.note)}</span>` : ''}`,
+            amountHtml: `$${Number(tr.amount).toLocaleString()}`,
+            amountClass: '',
+            txId: null
+          });
+        } else if (fromIn) {
+          entries.push({
+            date: tr.date,
+            kind: 'transfer',
+            icon: '📤',
+            isIncomeIcon: false,
+            title: `轉出至 ${tr.toAccountName}`,
+            metaHtml: `<span class="acc-tag">轉出</span>${tr.note ? `<span>${escapeHtml(tr.note)}</span>` : ''}`,
+            amountHtml: `-$${Number(tr.amount).toLocaleString()}`,
+            amountClass: '',
+            txId: null
+          });
+        } else if (toIn) {
+          const isSalary = tr.fromAccountId === 'EXTERNAL_SALARY';
+          entries.push({
+            date: tr.date,
+            kind: 'transfer',
+            icon: isSalary ? '💰' : '📥',
+            isIncomeIcon: true,
+            title: isSalary ? `薪資入帳存入` : `轉入自 ${tr.fromAccountName}`,
+            metaHtml: `<span class="income-tag">${isSalary ? '一鍵存錢' : '轉入'}</span>${tr.note ? `<span>${escapeHtml(tr.note)}</span>` : ''}`,
+            amountHtml: `+$${Number(tr.amount).toLocaleString()}`,
+            amountClass: 'is-income',
+            txId: null
+          });
+        }
+      });
+
+      // 依日期由新到舊排序
+      entries.sort((a, b) => b.date.localeCompare(a.date));
+
+      const filtered = detailFilterType === 'all'
+        ? entries
+        : entries.filter(e => e.kind === detailFilterType);
+
+      document.getElementById('detailCountBadge').textContent = `${filtered.length} 筆`;
+      const listEl = document.getElementById('detailHistoryList');
+
+      if (!filtered.length) {
+        listEl.innerHTML = '<div style="text-align:center; color:var(--muted); padding:22px 0; font-size:13.5px;">此帳戶目前尚無符合條件的過去紀錄</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => `
+        <div class="tx-item">
+          <div class="tx-left">
+            <div class="tx-icon ${item.isIncomeIcon ? 'income-icon' : ''}">${item.icon}</div>
+            <div class="tx-info">
+              <div class="tx-title">${escapeHtml(item.title)}</div>
+              <div class="tx-meta">
+                <span>${item.date.replace(/-/g, '/')}</span>
+                ${item.metaHtml}
+              </div>
+            </div>
+          </div>
+          <div class="tx-right">
+            <div class="tx-amount ${item.amountClass}">${item.amountHtml}</div>
+            ${item.txId ? `<div class="tx-actions"><button type="button" class="mini-btn" onclick="editTxFromAccountDetail('${item.txId}')">編輯</button></div>` : ''}
+          </div>
+        </div>
+      `).join('');
     }
 
     // ==================== 總覽與預算（剩餘預算 / 剩餘日數 / 日均） ====================
@@ -1797,14 +2096,14 @@
               const cLinked = state.paymentMethods.filter(m => m.linkedAccountId === c.id).map(m => m.name);
               const cSub = cLinked.length ? `連結：${cLinked.join('、')}` : '子帳戶';
               return `
-                <div class="sub-bank-card">
+                <div class="sub-bank-card" onclick="openAccountDetail('${c.id}')">
                   <div style="min-width:0; padding-right:8px;">
-                    <div class="sub-bank-name">↳ ${escapeHtml(c.name)}</div>
+                    <div class="sub-bank-name">↳ ${escapeHtml(c.name)} <span style="font-size:11px; color:var(--muted); font-weight:600;">›</span></div>
                     <div class="bank-linked">${escapeHtml(cSub)}</div>
                   </div>
                   <div style="text-align:right; flex-shrink:0;">
                     <div style="font-size:15px; font-weight:800;">$${Number(c.balance).toLocaleString()}</div>
-                    <button class="mini-btn" style="margin-top:4px;" onclick="editAccountBalance('${c.id}')">修改餘額</button>
+                    <button class="mini-btn" style="margin-top:4px;" onclick="event.stopPropagation(); editAccountBalance('${c.id}')">修改餘額</button>
                   </div>
                 </div>
               `;
@@ -1814,15 +2113,15 @@
 
         return `
           <div class="bank-group">
-            <div class="bank-card">
+            <div class="bank-card" onclick="openAccountDetail('${parent.id}')">
               <div style="min-width:0; padding-right:8px;">
-                <div class="bank-name">${escapeHtml(parent.name)}</div>
+                <div class="bank-name">${escapeHtml(parent.name)} <span style="font-size:12px; color:var(--muted); font-weight:600;">›</span></div>
                 <div class="bank-linked">${escapeHtml(linkedStr)}</div>
                 ${groupBadge}
               </div>
               <div style="text-align:right; flex-shrink:0;">
                 <div class="bank-balance">$${Number(parent.balance).toLocaleString()}</div>
-                <button class="mini-btn" style="margin-top:5px;" onclick="editAccountBalance('${parent.id}')">修改餘額</button>
+                <button class="mini-btn" style="margin-top:5px;" onclick="event.stopPropagation(); editAccountBalance('${parent.id}')">修改餘額</button>
               </div>
             </div>
             ${childrenHtml}
@@ -1847,6 +2146,7 @@
       renderAssetTrendChart();
       renderCreditBills();
       renderTransferLogs();
+      if (activeDetailBankId) renderAccountDetailView();
     }
 
     function goToSavingsManage() {
