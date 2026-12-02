@@ -163,6 +163,8 @@
     .range-pills { display: flex; gap: 5px; }
     .range-pill { border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 11.5px; font-weight: 700; padding: 4px 9px; border-radius: 999px; cursor: pointer; }
     .range-pill.active { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+    .custom-range-bar { display: none; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; background: var(--primary-light); border: 1px solid var(--border); border-radius: calc(var(--radius) - 6px); padding: 8px 10px; margin-bottom: 10px; }
+    .custom-range-bar input[type="date"] { padding: 6px 8px; font-size: 13px; }
     .trend-metrics { display: flex; justify-content: space-between; align-items: center; background: var(--primary-light); border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; font-size: 12.5px; }
     .trend-delta-pos { color: var(--success); font-weight: 800; }
     .trend-delta-neg { color: var(--danger); font-weight: 800; }
@@ -456,7 +458,13 @@
               <button type="button" class="range-pill active" onclick="setTrendRange('7d', this)">7日</button>
               <button type="button" class="range-pill" onclick="setTrendRange('30d', this)">30日</button>
               <button type="button" class="range-pill" onclick="setTrendRange('6m', this)">半年</button>
+              <button type="button" class="range-pill" onclick="setTrendRange('custom', this)">自訂</button>
             </div>
+          </div>
+          <div id="trendCustomDateBar" class="custom-range-bar">
+            <input type="date" id="trendStartDate" onchange="applyCustomTrendRange()" />
+            <span style="font-size:12px; font-weight:700; color:var(--muted);">至</span>
+            <input type="date" id="trendEndDate" onchange="applyCustomTrendRange()" />
           </div>
           <div class="trend-metrics">
             <span id="trendDeltaText" class="trend-delta-flat">區間變化 $0</span>
@@ -1026,6 +1034,8 @@
     let catManageType = 'expense';
     let statsPieMode = 'expense';
     let trendRange = '7d';
+    let trendCustomStart = '';
+    let trendCustomEnd = '';
     let trendRenderedPoints = [];
 
     const now = new Date();
@@ -1110,6 +1120,12 @@
       const [y, m, d] = dateStr.split('-').map(Number);
       const dt = new Date(y, m - 1, d + deltaDays);
       return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    function diffDaysStr(startStr, endStr) {
+      const [y1, m1, d1] = startStr.split('-').map(Number);
+      const [y2, m2, d2] = endStr.split('-').map(Number);
+      return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86400000);
     }
 
     function getMonthKey(y, m) { return `${y}-${String(m).padStart(2, '0')}`; }
@@ -1316,7 +1332,6 @@
 
       const entries = [];
 
-      // 1. 收集收支紀錄（即時扣款、連結信用卡刷卡、收入入帳、報銷退款入帳）
       state.transactions.forEach(t => {
         const isIncome = (t.type || 'expense') === 'income';
         if (isIncome) {
@@ -1337,7 +1352,6 @@
             });
           }
         } else {
-          // 消費支出（包含即時扣款與連結信用卡刷卡）
           if (targetIds.has(t.linkedAccountId)) {
             const isCredit = t.methodType === 'credit';
             const typeTag = isCredit
@@ -1361,7 +1375,6 @@
               txId: t.id
             });
           }
-          // 報銷退回入帳到此帳戶
           if (Number(t.reimbursedAmount) > 0 && targetIds.has(t.reimburseAccountId)) {
             const subTag = (detailIncludeSub && t.reimburseAccountId !== bank.id)
               ? `<span class="acc-tag">${escapeHtml(getBankById(t.reimburseAccountId)?.name || '')}</span>`
@@ -1381,7 +1394,6 @@
         }
       });
 
-      // 2. 收集信用卡已繳清帳單扣款紀錄
       Object.entries(state.paidBills || {}).forEach(([billKey, pb]) => {
         if (!pb || !targetIds.has(pb.bankId)) return;
         const [methodName, dueDateStr] = billKey.split('__');
@@ -1401,7 +1413,6 @@
         });
       });
 
-      // 3. 收集轉帳與一鍵存錢紀錄
       state.transfers.forEach(tr => {
         const fromIn = targetIds.has(tr.fromAccountId);
         const toIn = targetIds.has(tr.toAccountId);
@@ -1447,7 +1458,6 @@
         }
       });
 
-      // 依日期由新到舊排序
       entries.sort((a, b) => b.date.localeCompare(a.date));
 
       const filtered = detailFilterType === 'all'
@@ -2220,11 +2230,56 @@
       showToast(`✨ 已完成全部存錢，共 ${executableRules.length} 筆（$${totalAmt.toLocaleString()}）！`);
     }
 
-    // ==================== 財產趨勢圖 ====================
+    // ==================== 財產趨勢圖（含自訂區間） ====================
     function setTrendRange(range, btnEl) {
       trendRange = range;
       document.querySelectorAll('#trendRangePills .range-pill').forEach(b => b.classList.remove('active'));
-      btnEl.classList.add('active');
+      if (btnEl) btnEl.classList.add('active');
+
+      const customBar = document.getElementById('trendCustomDateBar');
+      if (range === 'custom') {
+        customBar.style.display = 'grid';
+        const today = getTodayStr();
+        const startInput = document.getElementById('trendStartDate');
+        const endInput = document.getElementById('trendEndDate');
+        if (!trendCustomStart) trendCustomStart = shiftDateStr(today, -13);
+        if (!trendCustomEnd) trendCustomEnd = today;
+        startInput.value = trendCustomStart;
+        endInput.value = trendCustomEnd;
+        startInput.max = today;
+        endInput.max = today;
+      } else {
+        customBar.style.display = 'none';
+      }
+
+      document.getElementById('trendPointInfo').textContent = '點擊圖表查看單日資產';
+      renderAssetTrendChart();
+    }
+
+    function applyCustomTrendRange() {
+      const today = getTodayStr();
+      let s = document.getElementById('trendStartDate').value;
+      let e = document.getElementById('trendEndDate').value;
+      if (!s || !e) return;
+      if (e > today) {
+        e = today;
+        document.getElementById('trendEndDate').value = e;
+      }
+      if (s > today) {
+        s = today;
+        document.getElementById('trendStartDate').value = s;
+      }
+      if (s > e) {
+        const tmp = s;
+        s = e;
+        e = tmp;
+        document.getElementById('trendStartDate').value = s;
+        document.getElementById('trendEndDate').value = e;
+        showToast('開始日期晚於結束日期，已自動對調');
+      }
+      trendCustomStart = s;
+      trendCustomEnd = e;
+      document.getElementById('trendPointInfo').textContent = '點擊圖表查看單日資產';
       renderAssetTrendChart();
     }
 
@@ -2249,6 +2304,34 @@
       const snapshotMap = {};
       (state.assetHistory || []).forEach(s => { snapshotMap[s.date] = Number(s.total); });
       snapshotMap[today] = currentTotal;
+
+      if (range === 'custom') {
+        const startStr = trendCustomStart || shiftDateStr(today, -13);
+        const endStr = (trendCustomEnd && trendCustomEnd <= today) ? trendCustomEnd : today;
+        const safeStart = startStr <= endStr ? startStr : endStr;
+        const maxDaysBack = Math.max(0, diffDaysStr(safeStart, today));
+        const dailyPoints = [];
+        let runningVal = currentTotal;
+
+        for (let i = 0; i <= maxDaysBack; i++) {
+          const dStr = shiftDateStr(today, -i);
+          if (snapshotMap[dStr] !== undefined) runningVal = snapshotMap[dStr];
+          if (dStr >= safeStart && dStr <= endStr) {
+            dailyPoints.unshift({ date: dStr, total: runningVal });
+          }
+          runningVal = runningVal + (dailyNetOutflow[dStr] || 0);
+        }
+
+        if (dailyPoints.length > 60) {
+          const step = Math.ceil(dailyPoints.length / 45);
+          const sampled = [];
+          for (let i = 0; i < dailyPoints.length; i += step) sampled.push(dailyPoints[i]);
+          const lastPt = dailyPoints[dailyPoints.length - 1];
+          if (sampled[sampled.length - 1]?.date !== lastPt.date) sampled.push(lastPt);
+          return sampled;
+        }
+        return dailyPoints;
+      }
 
       const totalDays = range === '7d' ? 7 : (range === '30d' ? 30 : 180);
       const dailyPoints = [];
