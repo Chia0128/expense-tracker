@@ -6,11 +6,11 @@
   <meta name="theme-color" id="metaThemeColor" content="#3b4cca" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="記帳" />
+  <meta name="apple-mobile-web-app-title" content="極簡記帳" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" id="appleTouchIcon" />
-  <title>記帳</title>
+  <title>極簡離線記帳</title>
   <style>
     :root {
       --primary: #3b4cca;
@@ -178,11 +178,14 @@
     .legend-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 13px; border-bottom: 1px dashed var(--border); }
     .legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 6px; }
 
+    .bill-merge-box { background: var(--card); border: 1.5px dashed var(--primary-dark); border-radius: calc(var(--radius) - 6px); padding: 9px 11px; margin-bottom: 10px; font-size: 12px; color: var(--text); }
+    .bill-merge-row { display: flex; justify-content: space-between; align-items: center; padding: 3px 0; gap: 8px; }
     .bill-card { border: 1px solid var(--border); border-radius: calc(var(--radius) - 4px); padding: 12px; margin-bottom: 10px; background: var(--primary-light); }
     .bill-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
     .bill-card-name { font-weight: 700; font-size: 14px; }
     .bill-amount { font-weight: 800; font-size: 16px; color: var(--primary-dark); }
     .bill-sub { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); gap: 6px; flex-wrap: wrap; }
+    .bill-actions { display: flex; justify-content: flex-end; align-items: center; gap: 6px; flex-wrap: wrap; }
     .status-billed { background: #fee2e2; color: #b91c1c; padding: 2px 7px; border-radius: 999px; font-weight: 600; }
     .status-unbilled { background: var(--card); color: var(--primary-dark); border: 1px solid var(--border); padding: 2px 7px; border-radius: 999px; font-weight: 600; }
     .status-paid { background: #d1fae5; color: #065f46; padding: 2px 7px; border-radius: 999px; font-weight: 600; }
@@ -273,7 +276,7 @@
 
   <div class="header">
     <div class="header-top">
-      <div class="header-title">記帳</div>
+      <div class="header-title">極簡離線記帳</div>
       <div class="offline-badge"><span class="dot"></span>本機離線</div>
     </div>
     <div class="month-switcher">
@@ -564,7 +567,6 @@
               </div>
             </div>
 
-            <!-- 若有子帳戶，顯示「僅看主帳戶 / 含所有子帳戶」切換 -->
             <div id="detailSubToggleWrap" class="mode-switch" style="margin-top:12px; margin-bottom:0; display:none;">
               <button type="button" id="detailOnlyMainBtn" class="mode-tab-btn active-expense" onclick="setDetailIncludeSub(false)">僅看主帳戶</button>
               <button type="button" id="detailIncludeSubBtn" class="mode-tab-btn" onclick="setDetailIncludeSub(true)">含所有子帳戶</button>
@@ -1167,6 +1169,15 @@
       return Math.max(0, (Number(tx.amount) || 0) - (Number(tx.reimbursedAmount) || 0));
     }
 
+    function getBillPaymentEntries(pb) {
+      if (!pb) return [];
+      if (Array.isArray(pb.payments) && pb.payments.length) return pb.payments;
+      if (Number(pb.amount) !== 0) {
+        return [{ amount: Number(pb.amount), bankId: pb.bankId, paidDate: pb.paidDate || getTodayStr() }];
+      }
+      return [];
+    }
+
     function calcBillingDates(txDateStr, method) {
       if (!method || method.type !== 'credit' || !method.statementDay || !method.dueDay) return null;
       const [y, m, d] = txDateStr.split('-').map(Number);
@@ -1395,21 +1406,27 @@
       });
 
       Object.entries(state.paidBills || {}).forEach(([billKey, pb]) => {
-        if (!pb || !targetIds.has(pb.bankId)) return;
         const [methodName, dueDateStr] = billKey.split('__');
-        const subTag = (detailIncludeSub && pb.bankId !== bank.id)
-          ? `<span class="acc-tag">${escapeHtml(getBankById(pb.bankId)?.name || '')}</span>`
-          : '';
-        entries.push({
-          date: pb.paidDate || dueDateStr || getTodayStr(),
-          kind: 'transfer',
-          icon: '💳',
-          isIncomeIcon: false,
-          title: `繳清信用卡帳單：${methodName || '信用卡'}`,
-          metaHtml: `<span class="due-tag">帳單扣款</span>${subTag}${dueDateStr ? `<span>${dueDateStr.replace(/-/g, '/')} 期</span>` : ''}`,
-          amountHtml: `-$${Number(pb.amount).toLocaleString()}`,
-          amountClass: '',
-          txId: null
+        getBillPaymentEntries(pb).forEach(entry => {
+          if (!entry || !targetIds.has(entry.bankId)) return;
+          const amt = Number(entry.amount) || 0;
+          const isRefund = amt < 0;
+          const subTag = (detailIncludeSub && entry.bankId !== bank.id)
+            ? `<span class="acc-tag">${escapeHtml(getBankById(entry.bankId)?.name || '')}</span>`
+            : '';
+          entries.push({
+            date: entry.paidDate || dueDateStr || getTodayStr(),
+            kind: 'transfer',
+            icon: '💳',
+            isIncomeIcon: isRefund,
+            title: isRefund
+              ? `退回信用卡溢繳：${methodName || '信用卡'}`
+              : `繳清信用卡帳單：${methodName || '信用卡'}`,
+            metaHtml: `<span class="${isRefund ? 'income-tag' : 'due-tag'}">${isRefund ? '溢繳退回' : '帳單扣款'}</span>${subTag}${dueDateStr ? `<span>${dueDateStr.replace(/-/g, '/')} 期</span>` : ''}`,
+            amountHtml: isRefund ? `+$${Math.abs(amt).toLocaleString()}` : `-$${amt.toLocaleString()}`,
+            amountClass: isRefund ? 'is-income' : '',
+            txId: null
+          });
         });
       });
 
@@ -2298,7 +2315,11 @@
         if (tr.fromAccountId === 'EXTERNAL_SALARY') dailyNetOutflow[tr.date] = (dailyNetOutflow[tr.date] || 0) - Number(tr.amount);
       });
       Object.values(state.paidBills || {}).forEach(pb => {
-        if (pb && pb.paidDate) dailyNetOutflow[pb.paidDate] = (dailyNetOutflow[pb.paidDate] || 0) + Number(pb.amount);
+        getBillPaymentEntries(pb).forEach(entry => {
+          if (entry && entry.paidDate) {
+            dailyNetOutflow[entry.paidDate] = (dailyNetOutflow[entry.paidDate] || 0) + Number(entry.amount);
+          }
+        });
       });
 
       const snapshotMap = {};
@@ -2524,6 +2545,7 @@
       `).join('');
     }
 
+    // ==================== 信用卡帳單：情境一（差額補扣）、情境二（同帳戶同繳費日合併加總）、情境三（跨月未繳不隱藏） ====================
     function renderCreditBills() {
       const container = document.getElementById('creditBillList');
       const todayStr = getTodayStr();
@@ -2544,21 +2566,91 @@
       });
 
       const cutoff = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
-      const bills = Object.values(billMap).filter(b => b.dueDateStr >= cutoff).sort((a, b) => a.dueDateStr.localeCompare(b.dueDateStr));
+
+      // 情境三：只要尚未全額繳清（包含未繳或尚有差額未扣），無論月份都保留顯示；已全額繳清且早於本月 1 日才收合
+      const bills = Object.values(billMap)
+        .filter(b => {
+          const paidInfo = state.paidBills[b.key];
+          const paidAmt = paidInfo ? (Number(paidInfo.amount) || 0) : 0;
+          const isFullyPaid = paidInfo && paidAmt === b.total;
+          return !isFullyPaid || b.dueDateStr >= cutoff;
+        })
+        .sort((a, b) => a.dueDateStr.localeCompare(b.dueDateStr));
+
       if (!bills.length) {
         container.innerHTML = '<div style="font-size:13px; color:var(--muted); text-align:center; padding:12px 0;">目前無信用卡待繳帳單</div>';
         return;
       }
 
-      container.innerHTML = bills.map(b => {
-        const paidInfo = state.paidBills[b.key];
-        const isClosed = b.closeDateStr && todayStr > b.closeDateStr;
-        let statusHtml = isClosed ? '<span class="status-billed">已結帳・待繳</span>' : '<span class="status-unbilled">未結帳・累計中</span>';
-        let actionBtn = `<button class="mini-btn" onclick="payCreditBill('${escapeAttr(b.key)}', '${escapeAttr(b.linkedAccountId)}', ${b.total}, '${escapeAttr(b.methodName)}')">從${escapeHtml(b.linkedAccountName)}扣款繳清</button>`;
-        if (paidInfo) {
-          statusHtml = `<span class="status-paid">已繳清 ($${Number(paidInfo.amount).toLocaleString()})</span>`;
-          actionBtn = `<button class="del-btn" onclick="unpayCreditBill('${escapeAttr(b.key)}')">撤銷繳清</button>`;
+      // 情境二：同一個扣款帳戶在同一個繳費日有多張卡時，顯示合併預計扣款總額提示
+      const mergedGroups = {};
+      bills.forEach(b => {
+        if (!b.linkedAccountId) return;
+        const mKey = `${b.linkedAccountId}__${b.dueDateStr}`;
+        if (!mergedGroups[mKey]) {
+          mergedGroups[mKey] = {
+            accountName: b.linkedAccountName,
+            dueDateStr: b.dueDateStr,
+            cardCount: 0,
+            total: 0,
+            unpaid: 0
+          };
         }
+        const paidInfo = state.paidBills[b.key];
+        const paidAmt = paidInfo ? (Number(paidInfo.amount) || 0) : 0;
+        mergedGroups[mKey].cardCount += 1;
+        mergedGroups[mKey].total += b.total;
+        mergedGroups[mKey].unpaid += Math.max(0, b.total - paidAmt);
+      });
+
+      const multiCardGroups = Object.values(mergedGroups).filter(g => g.cardCount >= 2);
+      const mergeSummaryHtml = multiCardGroups.length ? `
+        <div class="bill-merge-box">
+          <div style="font-weight:800; color:var(--primary-dark); margin-bottom:4px;">📌 同帳戶同日合併帳單加總</div>
+          ${multiCardGroups.map(g => `
+            <div class="bill-merge-row">
+              <span>${g.dueDateStr.replace(/-/g, '/')} <strong>${escapeHtml(g.accountName)}</strong>（${g.cardCount} 張卡）</span>
+              <span>總計 <strong>$${g.total.toLocaleString()}</strong>${g.unpaid > 0 ? `（待扣 $${g.unpaid.toLocaleString()}）` : '（已全繳）'}</span>
+            </div>
+          `).join('')}
+        </div>
+      ` : '';
+
+      const cardsHtml = bills.map(b => {
+        const paidInfo = state.paidBills[b.key];
+        const paidAmt = paidInfo ? (Number(paidInfo.amount) || 0) : 0;
+        const diff = b.total - paidAmt;
+        const isClosed = b.closeDateStr && todayStr > b.closeDateStr;
+        const isOverdue = b.dueDateStr < todayStr;
+
+        let statusHtml = '';
+        let actionsHtml = '';
+
+        if (!paidInfo) {
+          if (isOverdue) statusHtml = '<span class="status-billed">已過繳費日・待繳</span>';
+          else if (isClosed) statusHtml = '<span class="status-billed">已結帳・待繳</span>';
+          else statusHtml = '<span class="status-unbilled">未結帳・累計中</span>';
+
+          actionsHtml = `<button class="mini-btn" onclick="payCreditBill('${escapeAttr(b.key)}', '${escapeAttr(b.linkedAccountId)}', ${b.total}, '${escapeAttr(b.methodName)}')">從${escapeHtml(b.linkedAccountName)}扣款繳清</button>`;
+        } else if (diff > 0) {
+          // 情境一：已繳清後又補記消費，顯示尚有差額並提供補扣差額按鈕
+          statusHtml = `<span class="status-billed">已繳 $${paidAmt.toLocaleString()}・尚有差額 $${diff.toLocaleString()}</span>`;
+          actionsHtml = `
+            <button class="mini-btn" onclick="payCreditBill('${escapeAttr(b.key)}', '${escapeAttr(b.linkedAccountId)}', ${diff}, '${escapeAttr(b.methodName)}')">補扣差額 $${diff.toLocaleString()}</button>
+            <button class="del-btn" onclick="unpayCreditBill('${escapeAttr(b.key)}')">撤銷繳清</button>
+          `;
+        } else if (diff < 0) {
+          const overpaid = Math.abs(diff);
+          statusHtml = `<span class="status-paid">已繳 $${paidAmt.toLocaleString()}（溢繳 $${overpaid.toLocaleString()}）</span>`;
+          actionsHtml = `
+            <button class="mini-btn" onclick="refundOverpaidBill('${escapeAttr(b.key)}', ${overpaid})">退回溢繳 $${overpaid.toLocaleString()}</button>
+            <button class="del-btn" onclick="unpayCreditBill('${escapeAttr(b.key)}')">撤銷繳清</button>
+          `;
+        } else {
+          statusHtml = `<span class="status-paid">已繳清 ($${paidAmt.toLocaleString()})</span>`;
+          actionsHtml = `<button class="del-btn" onclick="unpayCreditBill('${escapeAttr(b.key)}')">撤銷繳清</button>`;
+        }
+
         return `
           <div class="bill-card">
             <div class="bill-top"><span class="bill-card-name">${escapeHtml(b.methodName)}</span><span class="bill-amount">$${b.total.toLocaleString()}</span></div>
@@ -2566,29 +2658,81 @@
               <span>繳費日：<strong>${b.dueDateStr.replace(/-/g, '/')}</strong>（${b.count} 筆・扣 ${escapeHtml(b.linkedAccountName)}）</span>
               ${statusHtml}
             </div>
-            <div style="text-align:right;">${actionBtn}</div>
+            <div class="bill-actions">${actionsHtml}</div>
           </div>
         `;
       }).join('');
+
+      container.innerHTML = mergeSummaryHtml + cardsHtml;
     }
 
-    function payCreditBill(billKey, bankId, amount, methodName) {
+    function payCreditBill(billKey, bankId, amountToPay, methodName) {
       const bank = getBankById(bankId);
       if (!bank) { showToast('找不到對應扣款帳戶，請手動調整餘額'); return; }
       const fullName = getFullBankName(bank);
-      if (!confirm(`確認從「${fullName}」扣除 $${amount.toLocaleString()} 繳清 ${methodName} 本期帳單？`)) return;
-      bank.balance -= amount;
-      state.paidBills[billKey] = { amount, bankId: bank.id, paidDate: getTodayStr() };
+      const existing = state.paidBills[billKey];
+      const existingPaid = existing ? (Number(existing.amount) || 0) : 0;
+      const isDiffPay = existingPaid > 0;
+
+      const confirmMsg = isDiffPay
+        ? `確認從「${fullName}」補扣差額 $${amountToPay.toLocaleString()} 繳清 ${methodName}？（累計已繳將更新為 $${(existingPaid + amountToPay).toLocaleString()}）`
+        : `確認從「${fullName}」扣除 $${amountToPay.toLocaleString()} 繳清 ${methodName} 本期帳單？`;
+      if (!confirm(confirmMsg)) return;
+
+      const today = getTodayStr();
+      bank.balance -= amountToPay;
+
+      const prevPayments = existing ? getBillPaymentEntries(existing).slice() : [];
+      prevPayments.push({ amount: amountToPay, bankId: bank.id, paidDate: today });
+
+      state.paidBills[billKey] = {
+        amount: existingPaid + amountToPay,
+        bankId: bank.id,
+        paidDate: today,
+        payments: prevPayments
+      };
       saveState(); renderAll();
-      showToast(`已從「${fullName}」扣款 $${amount.toLocaleString()}`);
+      showToast(isDiffPay
+        ? `已從「${fullName}」補扣差額 $${amountToPay.toLocaleString()}`
+        : `已從「${fullName}」扣款 $${amountToPay.toLocaleString()}`);
+    }
+
+    function refundOverpaidBill(billKey, overpaidAmt) {
+      const info = state.paidBills[billKey];
+      if (!info) return;
+      const bank = getBankById(info.bankId);
+      if (!bank) { showToast('找不到原扣款帳戶，請手動調整餘額'); return; }
+      const fullName = getFullBankName(bank);
+      if (!confirm(`確認將溢繳的 $${overpaidAmt.toLocaleString()} 退回至「${fullName}」？`)) return;
+
+      const today = getTodayStr();
+      bank.balance += overpaidAmt;
+
+      const prevPayments = getBillPaymentEntries(info).slice();
+      prevPayments.push({ amount: -overpaidAmt, bankId: bank.id, paidDate: today });
+
+      info.amount = Math.max(0, (Number(info.amount) || 0) - overpaidAmt);
+      info.paidDate = today;
+      info.payments = prevPayments;
+
+      if (info.amount === 0) {
+        delete state.paidBills[billKey];
+      }
+      saveState(); renderAll();
+      showToast(`已退回溢繳 $${overpaidAmt.toLocaleString()} 至「${fullName}」`);
     }
 
     function unpayCreditBill(billKey) {
       const info = state.paidBills[billKey];
       if (!info) return;
-      if (!confirm(`確定撤銷繳清紀錄並退回 $${Number(info.amount).toLocaleString()} 至原帳戶？`)) return;
-      const bank = getBankById(info.bankId);
-      if (bank) bank.balance += Number(info.amount);
+      const totalPaid = Number(info.amount) || 0;
+      if (!confirm(`確定撤銷繳清紀錄並退回 $${totalPaid.toLocaleString()} 至原扣款帳戶？`)) return;
+
+      getBillPaymentEntries(info).forEach(entry => {
+        const bank = getBankById(entry.bankId);
+        if (bank) bank.balance += Number(entry.amount) || 0;
+      });
+
       delete state.paidBills[billKey];
       saveState(); renderAll();
       showToast('已撤銷繳清並退回餘額');
