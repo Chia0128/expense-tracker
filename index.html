@@ -402,91 +402,137 @@
 
     <!-- ==================== 分頁 2：帳戶、一鍵存錢、財產趨勢與轉帳 ==================== -->
     <div id="page-accounts" class="tab-page">
-      <div class="summary-card">
-        <div class="summary-label">所有帳戶與子帳戶總餘額</div>
-        <div class="summary-amount" id="totalAssetDisplay">$0</div>
-        <div style="font-size:12px; color:var(--muted); margin-top:6px;">
-          可針對單一存錢項目按「存入」，或發薪時直接按「全部一鍵存入」。
+      <!-- 帳戶主畫面總覽 -->
+      <div id="accountsMainView">
+        <div class="summary-card">
+          <div class="summary-label">所有帳戶與子帳戶總餘額</div>
+          <div class="summary-amount" id="totalAssetDisplay">$0</div>
+          <div style="font-size:12px; color:var(--muted); margin-top:6px;">
+            點擊下方功能可進行發薪存錢分配或帳戶間轉帳。
+          </div>
         </div>
-      </div>
 
-      <div class="section-card">
-        <div class="section-title">
-          <span>💰 一鍵存錢（發薪分配）</span>
-          <button type="button" class="budget-edit-btn" onclick="goToSavingsManage()">編輯規則</button>
-        </div>
-        <div id="savingsPlanPreviewList"></div>
-        <button id="executeSavingsBtn" class="btn-primary" style="margin-top:8px;" onclick="executeAllSavings()">
-          ✨ 全部一鍵存入 ($0)
+        <!-- 點擊進入一鍵存錢 -->
+        <button type="button" class="record-entry-card" onclick="openAccountsSubView('savings')">
+          <div class="menu-item-left">
+            <div class="menu-item-icon">💰</div>
+            <div>
+              <div class="menu-item-title">一鍵存錢（發薪分配）</div>
+              <div class="menu-item-desc">點擊進入單筆存入或全部一鍵存入</div>
+            </div>
+          </div>
+          <div class="menu-item-right">
+            <span id="accSavingsEntryBadge" class="menu-item-badge">$0</span>
+            <span class="menu-chevron">›</span>
+          </div>
         </button>
-      </div>
 
-      <div class="section-card">
-        <div class="section-title">
-          <span>📈 財產趨勢</span>
-          <div class="range-pills" id="trendRangePills">
-            <button type="button" class="range-pill active" onclick="setTrendRange('7d', this)">7日</button>
-            <button type="button" class="range-pill" onclick="setTrendRange('30d', this)">30日</button>
-            <button type="button" class="range-pill" onclick="setTrendRange('6m', this)">半年</button>
+        <!-- 點擊進入帳戶 / 子帳戶間轉帳 -->
+        <button type="button" class="record-entry-card" style="margin-top:10px;" onclick="openAccountsSubView('transfer')">
+          <div class="menu-item-left">
+            <div class="menu-item-icon">🔄</div>
+            <div>
+              <div class="menu-item-title">帳戶 / 子帳戶間轉帳</div>
+              <div class="menu-item-desc">點擊進入各帳戶與子帳戶資金互轉</div>
+            </div>
+          </div>
+          <div class="menu-item-right">
+            <span class="menu-chevron">›</span>
+          </div>
+        </button>
+
+        <div class="section-card">
+          <div class="section-title">
+            <span>📈 財產趨勢</span>
+            <div class="range-pills" id="trendRangePills">
+              <button type="button" class="range-pill active" onclick="setTrendRange('7d', this)">7日</button>
+              <button type="button" class="range-pill" onclick="setTrendRange('30d', this)">30日</button>
+              <button type="button" class="range-pill" onclick="setTrendRange('6m', this)">半年</button>
+            </div>
+          </div>
+          <div class="trend-metrics">
+            <span id="trendDeltaText" class="trend-delta-flat">區間變化 $0</span>
+            <span id="trendPointInfo" style="color:var(--primary-dark); font-weight:700;">點擊圖表查看單日資產</span>
+          </div>
+          <div class="trend-canvas-wrap">
+            <canvas id="assetTrendCanvas"></canvas>
           </div>
         </div>
-        <div class="trend-metrics">
-          <span id="trendDeltaText" class="trend-delta-flat">區間變化 $0</span>
-          <span id="trendPointInfo" style="color:var(--primary-dark); font-weight:700;">點擊圖表查看單日資產</span>
+
+        <div class="section-card">
+          <div class="section-title">
+            <span>🏦 帳戶與子帳戶總覽</span>
+            <span style="font-size:12px; color:var(--muted); font-weight:400;">可隨時校準餘額</span>
+          </div>
+          <div id="bankAccountOverviewList"></div>
         </div>
-        <div class="trend-canvas-wrap">
-          <canvas id="assetTrendCanvas"></canvas>
+
+        <div class="section-card">
+          <div class="section-title">
+            <span>💳 信用卡各期帳單</span>
+            <span style="font-size:11.5px; color:var(--muted); font-weight:400;">依結帳日自動歸戶</span>
+          </div>
+          <div id="creditBillList"></div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title"><span>📜 近期存錢與轉帳紀錄</span></div>
+          <div id="transferLogList"></div>
         </div>
       </div>
 
-      <div class="section-card">
-        <div class="section-title">
-          <span>🏦 帳戶與子帳戶總覽</span>
-          <span style="font-size:12px; color:var(--muted); font-weight:400;">可隨時校準餘額</span>
+      <!-- 點擊進入的「一鍵存錢 / 轉帳」子畫面 -->
+      <div id="accountsSubViewWrap" style="display:none;">
+        <div class="subview-back-bar">
+          <button type="button" class="back-btn" onclick="closeAccountsSubView()">‹ 返回帳戶總覽</button>
+          <span id="accountsSubViewTitle" class="subview-title">一鍵存錢</span>
         </div>
-        <div id="bankAccountOverviewList"></div>
-      </div>
 
-      <div class="section-card">
-        <div class="section-title"><span>🔄 帳戶 / 子帳戶間轉帳</span></div>
-        <div class="row-2" style="margin-bottom:10px;">
-          <div>
-            <label class="field-label">轉出帳戶</label>
-            <select id="transferFromSelect"></select>
-          </div>
-          <div>
-            <label class="field-label">轉入帳戶</label>
-            <select id="transferToSelect"></select>
-          </div>
-        </div>
-        <div class="row-2" style="margin-bottom:10px;">
-          <div>
-            <label class="field-label">轉帳金額 ($)</label>
-            <input type="number" id="transferAmountInput" inputmode="numeric" placeholder="0" />
-          </div>
-          <div>
-            <label class="field-label">日期</label>
-            <input type="date" id="transferDateInput" />
+        <!-- 子畫面 1：一鍵存錢（發薪分配） -->
+        <div id="acc-subview-savings" style="display:none;">
+          <div class="section-card" style="margin-top:0;">
+            <div class="section-title">
+              <span>💰 一鍵存錢（發薪分配）</span>
+              <button type="button" class="budget-edit-btn" onclick="goToSavingsManage()">編輯規則</button>
+            </div>
+            <div id="savingsPlanPreviewList"></div>
+            <button id="executeSavingsBtn" class="btn-primary" style="margin-top:8px;" onclick="executeAllSavings()">
+              ✨ 全部一鍵存入 ($0)
+            </button>
           </div>
         </div>
-        <div style="margin-bottom:12px;">
-          <label class="field-label">備註（選填）</label>
-          <input type="text" id="transferNoteInput" placeholder="例如：提領現金、撥入緊急備用金..." />
-        </div>
-        <button class="btn-primary" onclick="executeTransfer()">確認轉帳</button>
-      </div>
 
-      <div class="section-card">
-        <div class="section-title">
-          <span>💳 信用卡各期帳單</span>
-          <span style="font-size:11.5px; color:var(--muted); font-weight:400;">依結帳日自動歸戶</span>
+        <!-- 子畫面 2：帳戶 / 子帳戶間轉帳 -->
+        <div id="acc-subview-transfer" style="display:none;">
+          <div class="section-card" style="margin-top:0;">
+            <div class="section-title"><span>🔄 帳戶 / 子帳戶間轉帳</span></div>
+            <div class="row-2" style="margin-bottom:10px;">
+              <div>
+                <label class="field-label">轉出帳戶</label>
+                <select id="transferFromSelect"></select>
+              </div>
+              <div>
+                <label class="field-label">轉入帳戶</label>
+                <select id="transferToSelect"></select>
+              </div>
+            </div>
+            <div class="row-2" style="margin-bottom:10px;">
+              <div>
+                <label class="field-label">轉帳金額 ($)</label>
+                <input type="number" id="transferAmountInput" inputmode="numeric" placeholder="0" />
+              </div>
+              <div>
+                <label class="field-label">日期</label>
+                <input type="date" id="transferDateInput" />
+              </div>
+            </div>
+            <div style="margin-bottom:12px;">
+              <label class="field-label">備註（選填）</label>
+              <input type="text" id="transferNoteInput" placeholder="例如：提領現金、撥入緊急備用金..." />
+            </div>
+            <button class="btn-primary" onclick="executeTransfer()">確認轉帳</button>
+          </div>
         </div>
-        <div id="creditBillList"></div>
-      </div>
-
-      <div class="section-card">
-        <div class="section-title"><span>📜 近期存錢與轉帳紀錄</span></div>
-        <div id="transferLogList"></div>
       </div>
     </div>
 
@@ -1118,6 +1164,25 @@
       renderDailyTransactions();
     }
 
+    // ==================== 帳戶子畫面開關（一鍵存錢 / 轉帳） ====================
+    function openAccountsSubView(viewKey) {
+      document.getElementById('accountsMainView').style.display = 'none';
+      document.getElementById('accountsSubViewWrap').style.display = 'block';
+      document.getElementById('acc-subview-savings').style.display = viewKey === 'savings' ? 'block' : 'none';
+      document.getElementById('acc-subview-transfer').style.display = viewKey === 'transfer' ? 'block' : 'none';
+      document.getElementById('accountsSubViewTitle').textContent =
+        viewKey === 'savings' ? '一鍵存錢（發薪分配）' : '帳戶 / 子帳戶間轉帳';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeAccountsSubView() {
+      document.getElementById('accountsSubViewWrap').style.display = 'none';
+      document.getElementById('acc-subview-savings').style.display = 'none';
+      document.getElementById('acc-subview-transfer').style.display = 'none';
+      document.getElementById('accountsMainView').style.display = 'block';
+      renderAssetTrendChart();
+    }
+
     // ==================== 總覽與預算（剩餘預算 / 剩餘日數 / 日均） ====================
     function renderSummaryAndBudget() {
       const monthTxs = getMonthTransactions(viewYear, viewMonth);
@@ -1713,6 +1778,7 @@
       });
       const planTotal = executableRules.reduce((s, r) => s + Math.round(Number(r.amount)), 0);
       document.getElementById('executeSavingsBtn').textContent = `✨ 全部一鍵存入 ($${planTotal.toLocaleString()})`;
+      document.getElementById('accSavingsEntryBadge').textContent = `$${planTotal.toLocaleString()}`;
 
       const topAccounts = state.bankAccounts.filter(b => !b.parentId);
       const renderedIds = new Set();
@@ -2031,6 +2097,7 @@
       });
       document.getElementById('transferAmountInput').value = '';
       document.getElementById('transferNoteInput').value = '';
+      closeAccountsSubView();
       saveState();
       renderAll();
       showToast(`已轉帳 $${amt.toLocaleString()}：${fromName} → ${toName}`);
@@ -2737,6 +2804,7 @@
           state.savingsPlan = state.savingsPlan.map(r => ({ ...r, sourceAccountId: r.sourceAccountId || data.savingsSourceId || 'EXTERNAL_SALARY' }));
           state.transactions = state.transactions.map(t => ({ ...t, type: t.type || 'expense', reimbursedAmount: Number(t.reimbursedAmount) || 0, reimburseAccountId: t.reimburseAccountId || null }));
           closeRecordSubView();
+          closeAccountsSubView();
           applyTheme(state.themeId || 'indigo');
           saveState(); renderAll();
           showToast('備份還原成功！');
@@ -2764,7 +2832,7 @@
       if (btnEl) btnEl.classList.add('active');
       if (tabName === 'record') closeRecordSubView();
       if (tabName === 'stats') renderStatsPage();
-      if (tabName === 'accounts') renderAccountsPage();
+      if (tabName === 'accounts') { closeAccountsSubView(); renderAccountsPage(); }
       if (tabName === 'manage') closeManageSubView();
     }
 
