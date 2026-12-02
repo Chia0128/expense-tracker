@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#3b4cca" />
+  <meta name="theme-color" id="metaThemeColor" content="#3b4cca" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="極簡記帳" />
@@ -25,6 +25,12 @@
       --warning: #f59e0b;
       --danger: #ef4444;
       --radius: 16px;
+      --on-primary: #ffffff;
+      --header-bg: linear-gradient(135deg, #2b3595 0%, #4c5fd5 100%);
+      --btn-bg: linear-gradient(135deg, #3b4cca 0%, #5264e0 100%);
+      --chart-line: #3b4cca;
+      --chart-fill-top: rgba(59, 76, 202, 0.24);
+      --chart-fill-bottom: rgba(59, 76, 202, 0.01);
     }
 
     * {
@@ -38,14 +44,16 @@
       background: var(--bg);
       color: var(--text);
       padding-bottom: 84px;
+      transition: background 0.25s ease, color 0.25s ease;
     }
 
     .header {
-      background: linear-gradient(135deg, #2b3595 0%, #4c5fd5 100%);
+      background: var(--header-bg);
       color: #fff;
       padding: 18px 18px 54px;
       border-bottom-left-radius: 24px;
       border-bottom-right-radius: 24px;
+      transition: background 0.25s ease;
     }
 
     .header-top {
@@ -62,20 +70,21 @@
     }
 
     .offline-badge {
-      background: rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.22);
       padding: 4px 10px;
       border-radius: 999px;
       font-size: 12px;
       display: flex;
       align-items: center;
       gap: 5px;
+      font-weight: 600;
     }
 
     .dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: #34d399;
+      background: var(--success);
     }
 
     .month-switcher {
@@ -84,11 +93,11 @@
       justify-content: center;
       gap: 16px;
       font-size: 15px;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .month-btn {
-      background: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.24);
       border: none;
       color: #fff;
       width: 30px;
@@ -109,7 +118,8 @@
       border-radius: var(--radius);
       padding: 18px;
       margin-top: -40px;
-      box-shadow: 0 6px 20px rgba(30, 36, 51, 0.08);
+      box-shadow: 0 6px 20px rgba(30, 36, 51, 0.07);
+      border: 1px solid var(--border);
     }
 
     .summary-row {
@@ -136,13 +146,13 @@
     .today-amount {
       font-size: 17px;
       font-weight: 700;
-      color: var(--primary);
+      color: var(--primary-dark);
     }
 
     .budget-box {
-      background: #f8fafc;
+      background: var(--primary-light);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: calc(var(--radius) - 4px);
       padding: 12px;
     }
 
@@ -155,19 +165,19 @@
     }
 
     .budget-edit-btn {
-      border: none;
-      color: var(--primary);
+      border: 1px solid var(--border);
+      color: var(--primary-dark);
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
-      padding: 3px 8px;
-      border-radius: 6px;
-      background: var(--primary-light);
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: var(--card);
     }
 
     .progress-track {
       height: 10px;
-      background: #e2e8f0;
+      background: var(--border);
       border-radius: 999px;
       overflow: hidden;
       margin-bottom: 8px;
@@ -194,18 +204,17 @@
       margin-top: 14px;
       box-shadow: 0 2px 10px rgba(30, 36, 51, 0.04);
       transition: box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
-      border: 2px solid transparent;
+      border: 1.5px solid var(--border);
     }
 
     .section-card.highlight-flash {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 4px rgba(59, 76, 202, 0.14);
+      border-color: var(--primary-dark);
+      box-shadow: 0 0 0 4px var(--primary-light);
     }
 
     .section-card.editing-card {
-      border-color: var(--primary);
-      background: #fafbff;
-      box-shadow: 0 4px 16px rgba(59, 76, 202, 0.12);
+      border-color: var(--primary-dark);
+      background: var(--primary-light);
     }
 
     .section-title {
@@ -234,8 +243,8 @@
       border-radius: var(--radius);
       padding: 12px 14px;
       margin-bottom: 12px;
-      box-shadow: 0 2px 10px rgba(30, 36, 51, 0.05);
-      border: 1px solid #ebeff7;
+      box-shadow: 0 2px 10px rgba(30, 36, 51, 0.04);
+      border: 1px solid var(--border);
     }
 
     .day-card-header {
@@ -244,7 +253,7 @@
       align-items: center;
       padding-bottom: 9px;
       margin-bottom: 4px;
-      border-bottom: 1.5px solid #f1f5f9;
+      border-bottom: 1.5px solid var(--border);
     }
 
     .day-date-label {
@@ -260,7 +269,7 @@
       font-size: 11.5px;
       font-weight: 600;
       color: var(--muted);
-      background: #f1f5f9;
+      background: var(--primary-light);
       padding: 2px 7px;
       border-radius: 6px;
     }
@@ -283,21 +292,21 @@
 
     .preset-pill {
       flex: 0 0 auto;
-      background: #fff;
-      border: 1.5px solid #dbe2f4;
-      border-radius: 12px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: calc(var(--radius) - 4px);
       padding: 8px 12px;
       text-align: center;
       cursor: pointer;
-      box-shadow: 0 2px 6px rgba(59, 76, 202, 0.06);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
       transition: transform 0.1s, border-color 0.15s;
     }
     .preset-pill:active {
       transform: scale(0.95);
-      border-color: var(--primary);
+      border-color: var(--primary-dark);
     }
     .preset-name { font-size: 13px; font-weight: 700; color: var(--text); }
-    .preset-price { font-size: 13px; font-weight: 700; color: var(--primary); margin-top: 2px; }
+    .preset-price { font-size: 13px; font-weight: 800; color: var(--primary-dark); margin-top: 2px; }
 
     /* 輸入表單 */
     .input-grid {
@@ -322,14 +331,14 @@
       width: 100%;
       padding: 10px 12px;
       border: 1.5px solid var(--border);
-      border-radius: 10px;
+      border-radius: calc(var(--radius) - 6px);
       font-size: 15px;
       color: var(--text);
-      background: #fff;
+      background: var(--card);
       outline: none;
     }
 
-    input:focus, select:focus { border-color: var(--primary); }
+    input:focus, select:focus { border-color: var(--primary-dark); }
     #amountInput { font-size: 20px; font-weight: 700; }
 
     .chip-group {
@@ -341,9 +350,9 @@
 
     .chip {
       padding: 7px 11px;
-      border-radius: 10px;
+      border-radius: calc(var(--radius) - 6px);
       border: 1.5px solid var(--border);
-      background: #fff;
+      background: var(--card);
       font-size: 13px;
       font-weight: 600;
       color: var(--text);
@@ -351,12 +360,14 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      transition: background 0.15s, color 0.15s;
     }
 
     .chip.active {
       background: var(--primary);
       border-color: var(--primary);
-      color: #fff;
+      color: var(--on-primary);
+      font-weight: 700;
     }
 
     .due-preview {
@@ -365,24 +376,25 @@
       font-size: 12.5px;
       font-weight: 600;
       padding: 9px 12px;
-      border-radius: 10px;
+      border-radius: calc(var(--radius) - 6px);
       margin-bottom: 12px;
       display: flex;
       flex-direction: column;
       gap: 3px;
+      border: 1px solid var(--border);
     }
 
     .btn-primary {
       width: 100%;
       padding: 13px;
-      background: linear-gradient(135deg, #3b4cca 0%, #5264e0 100%);
+      background: var(--btn-bg);
       color: #fff;
       border: none;
-      border-radius: 12px;
+      border-radius: calc(var(--radius) - 4px);
       font-size: 16px;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(59, 76, 202, 0.25);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
     }
     .btn-primary:active { opacity: 0.92; }
 
@@ -390,15 +402,13 @@
       display: flex;
       gap: 8px;
     }
-    .btn-primary-row .btn-primary {
-      flex: 1;
-    }
+    .btn-primary-row .btn-primary { flex: 1; }
     .btn-cancel-lg {
       padding: 13px 16px;
-      background: #fff;
+      background: var(--card);
       color: var(--muted);
       border: 1.5px solid var(--border);
-      border-radius: 12px;
+      border-radius: calc(var(--radius) - 4px);
       font-size: 15px;
       font-weight: 700;
       cursor: pointer;
@@ -411,13 +421,13 @@
       justify-content: space-between;
       align-items: center;
       padding: 10px 2px;
-      border-bottom: 1px solid #f1f5f9;
+      border-bottom: 1px solid var(--border);
       border-radius: 10px;
       gap: 6px;
     }
     .tx-item:last-child { border-bottom: none; padding-bottom: 4px; }
     .tx-item.editing-tx {
-      background: #eef1ff;
+      background: var(--primary-light);
       padding-left: 6px;
       padding-right: 6px;
     }
@@ -434,7 +444,7 @@
       width: 34px;
       height: 34px;
       border-radius: 10px;
-      background: #f1f5f9;
+      background: var(--primary-light);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -461,8 +471,8 @@
     }
 
     .acc-tag {
-      background: #eef2ff;
-      color: #3730a3;
+      background: var(--primary-light);
+      color: var(--primary-dark);
       padding: 1px 5px;
       border-radius: 5px;
       font-size: 10.5px;
@@ -527,7 +537,7 @@
     .mini-btn {
       background: var(--primary-light);
       color: var(--primary-dark);
-      border: none;
+      border: 1px solid var(--border);
       border-radius: 6px;
       padding: 3px 7px;
       font-size: 11.5px;
@@ -552,24 +562,47 @@
       flex-shrink: 0;
     }
 
-    /* 帳戶與子帳戶卡片 */
-    .bank-group {
-      margin-bottom: 10px;
+    /* 一鍵存錢卡片樣式 */
+    .save-plan-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background: var(--primary-light);
+      border-radius: 10px;
+      margin-bottom: 6px;
+      font-size: 13px;
     }
+    .save-plan-target {
+      font-weight: 700;
+      color: var(--text);
+    }
+    .save-plan-note {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .save-plan-amt {
+      font-weight: 800;
+      color: var(--primary-dark);
+      font-size: 14px;
+    }
+
+    /* 帳戶與子帳戶卡片 */
+    .bank-group { margin-bottom: 10px; }
     .bank-card {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 12px;
-      background: #f8fafc;
+      background: var(--primary-light);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: calc(var(--radius) - 4px);
     }
     .sub-bank-list {
       margin-left: 16px;
       margin-top: 6px;
       padding-left: 10px;
-      border-left: 2.5px solid #c7d2fe;
+      border-left: 2.5px solid var(--primary);
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -579,9 +612,9 @@
       justify-content: space-between;
       align-items: center;
       padding: 9px 11px;
-      background: #fafbff;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: calc(var(--radius) - 6px);
     }
     .bank-name { font-size: 14.5px; font-weight: 700; }
     .sub-bank-name { font-size: 13.5px; font-weight: 700; color: var(--primary-dark); }
@@ -592,20 +625,18 @@
       font-size: 11px;
       font-weight: 700;
       color: var(--primary-dark);
-      background: var(--primary-light);
+      background: var(--card);
+      border: 1px solid var(--border);
       padding: 1px 7px;
       border-radius: 6px;
     }
     .bank-balance { font-size: 17px; font-weight: 800; color: var(--text); text-align: right; }
 
     /* 財產趨勢圖 */
-    .range-pills {
-      display: flex;
-      gap: 5px;
-    }
+    .range-pills { display: flex; gap: 5px; }
     .range-pill {
       border: 1px solid var(--border);
-      background: #fff;
+      background: var(--card);
       color: var(--muted);
       font-size: 11.5px;
       font-weight: 700;
@@ -616,13 +647,13 @@
     .range-pill.active {
       background: var(--primary);
       border-color: var(--primary);
-      color: #fff;
+      color: var(--on-primary);
     }
     .trend-metrics {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: #f8fafc;
+      background: var(--primary-light);
       border-radius: 10px;
       padding: 8px 12px;
       margin-bottom: 10px;
@@ -631,10 +662,7 @@
     .trend-delta-pos { color: var(--success); font-weight: 800; }
     .trend-delta-neg { color: var(--danger); font-weight: 800; }
     .trend-delta-flat { color: var(--muted); font-weight: 700; }
-    .trend-canvas-wrap {
-      width: 100%;
-      position: relative;
-    }
+    .trend-canvas-wrap { width: 100%; position: relative; }
     #assetTrendCanvas {
       width: 100%;
       height: 190px;
@@ -652,7 +680,7 @@
       align-items: center;
       padding: 6px 0;
       font-size: 13px;
-      border-bottom: 1px dashed #f1f5f9;
+      border-bottom: 1px dashed var(--border);
     }
     .legend-dot {
       width: 10px;
@@ -664,10 +692,10 @@
 
     .bill-card {
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: calc(var(--radius) - 4px);
       padding: 12px;
       margin-bottom: 10px;
-      background: #fafbff;
+      background: var(--primary-light);
     }
     .bill-top {
       display: flex;
@@ -694,8 +722,9 @@
       font-weight: 600;
     }
     .status-unbilled {
-      background: #e0e7ff;
-      color: #3730a3;
+      background: var(--card);
+      color: var(--primary-dark);
+      border: 1px solid var(--border);
       padding: 2px 7px;
       border-radius: 999px;
       font-weight: 600;
@@ -708,71 +737,102 @@
       font-weight: 600;
     }
 
+    /* 配色主題選擇卡片 */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .theme-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: calc(var(--radius) - 6px);
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.15s;
+    }
+    .theme-option:active { transform: scale(0.97); }
+    .theme-option.active {
+      border-color: var(--primary-dark);
+      background: var(--primary-light);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+    .theme-swatches {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .swatch-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,0,0,0.12);
+    }
+
     /* 管理與表單 */
     .manage-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 9px 10px;
-      background: #f8fafc;
-      border-radius: 10px;
+      background: var(--primary-light);
+      border-radius: calc(var(--radius) - 6px);
       margin-bottom: 8px;
       font-size: 13.5px;
       gap: 8px;
     }
     .manage-item.sub-manage-item {
       margin-left: 16px;
-      background: #fafbff;
-      border-left: 2.5px solid #c7d2fe;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--primary);
     }
     .manage-item.editing-item {
-      background: #eef1ff;
-      border: 1.5px solid var(--primary);
+      border: 1.5px solid var(--primary-dark);
     }
     .inline-form {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      background: #f8fafc;
+      background: var(--primary-light);
       padding: 12px;
-      border-radius: 12px;
+      border-radius: calc(var(--radius) - 4px);
       margin-top: 10px;
-      border: 1.5px solid transparent;
+      border: 1.5px solid var(--border);
     }
     .inline-form.editing-form {
-      background: #f5f7ff;
-      border-color: var(--primary);
+      border-color: var(--primary-dark);
     }
     .row-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
-    .form-btn-row {
-      display: flex;
-      gap: 8px;
-    }
+    .form-btn-row { display: flex; gap: 8px; }
     .btn-secondary {
       flex: 1;
       padding: 10px 14px;
-      border: 1.5px solid var(--primary);
-      background: #fff;
-      color: var(--primary);
-      border-radius: 10px;
+      border: 1.5px solid var(--primary-dark);
+      background: var(--card);
+      color: var(--primary-dark);
+      border-radius: calc(var(--radius) - 6px);
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
     }
     .btn-secondary.save-mode {
-      background: var(--primary);
+      background: var(--primary-dark);
       color: #fff;
     }
     .btn-cancel {
       padding: 10px 14px;
       border: 1.5px solid var(--border);
-      background: #fff;
+      background: var(--card);
       color: var(--muted);
-      border-radius: 10px;
+      border-radius: calc(var(--radius) - 6px);
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
@@ -780,10 +840,10 @@
     .btn-outline-full {
       width: 100%;
       padding: 12px;
-      border: 1.5px solid var(--primary);
-      background: #fff;
-      color: var(--primary);
-      border-radius: 12px;
+      border: 1.5px solid var(--primary-dark);
+      background: var(--card);
+      color: var(--primary-dark);
+      border-radius: calc(var(--radius) - 4px);
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
@@ -796,7 +856,7 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background: #fff;
+      background: var(--card);
       border-top: 1px solid var(--border);
       display: flex;
       justify-content: space-around;
@@ -816,7 +876,10 @@
       cursor: pointer;
       width: 25%;
     }
-    .nav-btn.active { color: var(--primary); }
+    .nav-btn.active {
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
     .nav-icon { font-size: 19px; }
 
     .tab-page { display: none; }
@@ -827,7 +890,7 @@
       top: 16px;
       left: 50%;
       transform: translateX(-50%) translateY(-80px);
-      background: #1e2433;
+      background: var(--text);
       color: #fff;
       padding: 10px 18px;
       border-radius: 999px;
@@ -854,23 +917,15 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
-      background: #fff;
+      background: var(--card);
       width: 100%;
       max-width: 400px;
-      border-radius: 18px;
+      border-radius: var(--radius);
       padding: 18px;
       box-shadow: 0 16px 40px rgba(15, 23, 42, 0.25);
     }
-    .modal-title {
-      font-size: 16px;
-      font-weight: 800;
-      margin-bottom: 4px;
-    }
-    .modal-sub {
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 14px;
-    }
+    .modal-title { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+    .modal-sub { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
     .modal-preview {
       background: #ecfdf5;
       color: #065f46;
@@ -1015,14 +1070,33 @@
       <div id="dailyTxContainer"></div>
     </div>
 
-    <!-- ==================== 分頁 2：帳戶、財產趨勢與轉帳 ==================== -->
+    <!-- ==================== 分頁 2：帳戶、一鍵存錢、財產趨勢與轉帳 ==================== -->
     <div id="page-accounts" class="tab-page">
       <div class="summary-card">
         <div class="summary-label">所有帳戶與子帳戶總餘額</div>
         <div class="summary-amount" id="totalAssetDisplay">$0</div>
         <div style="font-size:12px; color:var(--muted); margin-top:6px;">
-          即時扣款會扣除對應帳戶；報銷入帳會自動加回指定帳戶。
+          發薪日可使用下方「一鍵存錢」自動分配至各存錢帳戶或子帳戶。
         </div>
+      </div>
+
+      <!-- 一鍵存錢（發薪日自動分配） -->
+      <div class="section-card">
+        <div class="section-title">
+          <span>💰 一鍵存錢（發薪分配）</span>
+          <button type="button" class="budget-edit-btn" onclick="goToSavingsManage()">設定分配規則</button>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label class="field-label">扣款 / 資金來源</label>
+          <select id="savingsSourceSelect" onchange="saveSavingsSourcePreference()"></select>
+        </div>
+
+        <div id="savingsPlanPreviewList"></div>
+
+        <button id="executeSavingsBtn" class="btn-primary" style="margin-top:8px;" onclick="executeOneClickSavings()">
+          ✨ 一鍵執行存錢 ($0)
+        </button>
       </div>
 
       <!-- 財產趨勢圖 -->
@@ -1092,9 +1166,9 @@
         <div id="creditBillList"></div>
       </div>
 
-      <!-- 近期轉帳紀錄 -->
+      <!-- 近期轉帳與存錢紀錄 -->
       <div class="section-card">
-        <div class="section-title"><span>📜 近期轉帳紀錄</span></div>
+        <div class="section-title"><span>📜 近期存錢與轉帳紀錄</span></div>
         <div id="transferLogList"></div>
       </div>
     </div>
@@ -1120,10 +1194,40 @@
       </div>
     </div>
 
-    <!-- ==================== 分頁 4：管理與備份 ==================== -->
+    <!-- ==================== 分頁 4：管理與設定 ==================== -->
     <div id="page-manage" class="tab-page">
-      <!-- 1. 帳戶與子帳戶管理 -->
+      <!-- 0. 網頁配色組合 -->
       <div class="section-card" style="margin-top:-36px;">
+        <div class="section-title">
+          <span>🎨 網頁配色組合</span>
+          <span id="currentThemeBadge" style="font-size:12px; color:var(--primary-dark); font-weight:700;">經典藍紫</span>
+        </div>
+        <div id="themeSelectorGrid" class="theme-grid"></div>
+      </div>
+
+      <!-- 1. 一鍵存錢分配規則管理 -->
+      <div id="savingsManageSection" class="section-card">
+        <div class="section-title"><span>💰 一鍵存錢分配規則</span></div>
+        <div id="manageSavingsList"></div>
+        <div id="savingsFormBox" class="inline-form">
+          <div id="savingsFormTitle" style="font-size:13px; font-weight:700;">＋ 新增存錢分配項目</div>
+          <div>
+            <label class="field-label">存入目標帳戶 / 子帳戶</label>
+            <select id="newSavingsAccountSelect"></select>
+          </div>
+          <div class="row-2">
+            <input type="number" id="newSavingsAmount" inputmode="numeric" placeholder="每月存入金額 ($)" />
+            <input type="text" id="newSavingsNote" placeholder="備註 (如：發薪定存)" />
+          </div>
+          <div class="form-btn-row">
+            <button id="savingsSubmitBtn" class="btn-secondary" onclick="saveSavingsRule()">新增存錢項目</button>
+            <button id="savingsCancelBtn" class="btn-cancel" style="display:none;" onclick="cancelEditSavingsRule()">取消</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. 帳戶與子帳戶管理 -->
+      <div class="section-card">
         <div class="section-title"><span>🏦 資金帳戶與子帳戶管理</span></div>
         <div id="manageBankList"></div>
         <div id="bankFormBox" class="inline-form">
@@ -1143,7 +1247,7 @@
         </div>
       </div>
 
-      <!-- 2. 扣款方式 / 信用卡管理 -->
+      <!-- 3. 扣款方式 / 信用卡管理 -->
       <div class="section-card">
         <div class="section-title"><span>💳 扣款方式 / 信用卡管理</span></div>
         <div id="manageMethodList"></div>
@@ -1180,7 +1284,7 @@
         </div>
       </div>
 
-      <!-- 3. 常用快記管理 -->
+      <!-- 4. 常用快記管理 -->
       <div class="section-card">
         <div class="section-title"><span>⚡ 常用快記按鈕管理</span></div>
         <div id="managePresetList"></div>
@@ -1201,7 +1305,7 @@
         </div>
       </div>
 
-      <!-- 4. 分類管理 -->
+      <!-- 5. 分類管理 -->
       <div class="section-card">
         <div class="section-title"><span>🏷️ 消費分類管理</span></div>
         <div id="manageCatList"></div>
@@ -1218,15 +1322,15 @@
         </div>
       </div>
 
-      <!-- 5. 備份與還原 -->
+      <!-- 6. 備份與還原 -->
       <div class="section-card">
         <div class="section-title"><span>💾 本機資料備份與還原</span></div>
         <p style="font-size:12.5px; color:var(--muted); margin-top:0;">
-          所有帳本、帳戶餘額與設定皆存於本機瀏覽器，完全離線運作。建議定期下載 JSON 備份。
+          所有帳本、帳戶餘額、配色與存錢設定皆存於本機瀏覽器，完全離線運作。建議定期下載 JSON 備份。
         </p>
         <button class="btn-outline-full" onclick="exportCSV()">📥 匯出 Excel 明細 (.csv)</button>
         <button class="btn-outline-full" onclick="exportJSON()">📦 匯出完整設定與帳本備份 (.json)</button>
-        <button class="btn-outline-full" style="border-color:#6b7280; color:#374151;" onclick="document.getElementById('importFile').click()">📤 匯入 JSON 備份還原</button>
+        <button class="btn-outline-full" style="border-color:var(--muted); color:var(--text);" onclick="document.getElementById('importFile').click()">📤 匯入 JSON 備份還原</button>
         <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importJSON(event)" />
       </div>
     </div>
@@ -1234,19 +1338,19 @@
 
   <!-- 底部 4 分頁導覽列 -->
   <nav class="bottom-nav">
-    <button class="nav-btn active" onclick="switchTab('record', this)">
+    <button class="nav-btn active" id="nav-record" onclick="switchTab('record', this)">
       <span class="nav-icon">📝</span>
       <span>記帳</span>
     </button>
-    <button class="nav-btn" onclick="switchTab('accounts', this)">
+    <button class="nav-btn" id="nav-accounts" onclick="switchTab('accounts', this)">
       <span class="nav-icon">🏦</span>
       <span>帳戶</span>
     </button>
-    <button class="nav-btn" onclick="switchTab('stats', this)">
+    <button class="nav-btn" id="nav-stats" onclick="switchTab('stats', this)">
       <span class="nav-icon">📊</span>
       <span>統計</span>
     </button>
-    <button class="nav-btn" onclick="switchTab('manage', this)">
+    <button class="nav-btn" id="nav-manage" onclick="switchTab('manage', this)">
       <span class="nav-icon">⚙️</span>
       <span>管理</span>
     </button>
@@ -1255,7 +1359,137 @@
   <script>
     const STORAGE_KEY = 'offline_expense_app_v2';
 
+    // ==================== 5 組內建網頁配色組合 ====================
+    const THEMES = [
+      {
+        id: 'indigo',
+        name: '經典藍紫',
+        swatches: ['#3b4cca', '#252f8a', '#f3f5f9'],
+        vars: {
+          '--primary': '#3b4cca',
+          '--primary-dark': '#252f8a',
+          '--primary-light': '#eef1ff',
+          '--bg': '#f3f5f9',
+          '--card': '#ffffff',
+          '--text': '#1e2433',
+          '--muted': '#6b7280',
+          '--border': '#e5e7eb',
+          '--success': '#10b981',
+          '--warning': '#f59e0b',
+          '--danger': '#ef4444',
+          '--radius': '16px',
+          '--on-primary': '#ffffff',
+          '--header-bg': 'linear-gradient(135deg, #2b3595 0%, #4c5fd5 100%)',
+          '--btn-bg': 'linear-gradient(135deg, #3b4cca 0%, #5264e0 100%)',
+          '--chart-line': '#3b4cca',
+          '--chart-fill-top': 'rgba(59, 76, 202, 0.24)',
+          '--chart-fill-bottom': 'rgba(59, 76, 202, 0.01)'
+        }
+      },
+      {
+        id: 'sakura_pink',
+        name: '櫻花粉嫩',
+        swatches: ['#ffc2e2', '#db2777', '#fff8fa'],
+        vars: {
+          '--primary': '#ffc2e2',
+          '--primary-dark': '#db2777',
+          '--primary-light': '#fdf2f8',
+          '--bg': '#fff8fa',
+          '--card': '#ffffff',
+          '--text': '#4a3540',
+          '--muted': '#9d818e',
+          '--border': '#fce7f3',
+          '--success': '#34d399',
+          '--warning': '#fbbf24',
+          '--danger': '#fb7185',
+          '--radius': '20px',
+          '--on-primary': '#4a3540',
+          '--header-bg': 'linear-gradient(135deg, #db2777 0%, #f472b6 100%)',
+          '--btn-bg': 'linear-gradient(135deg, #db2777 0%, #ec4899 100%)',
+          '--chart-line': '#db2777',
+          '--chart-fill-top': 'rgba(219, 39, 119, 0.22)',
+          '--chart-fill-bottom': 'rgba(255, 194, 226, 0.02)'
+        }
+      },
+      {
+        id: 'matcha',
+        name: '抹茶森綠',
+        swatches: ['#10b981', '#047857', '#f2f8f5'],
+        vars: {
+          '--primary': '#10b981',
+          '--primary-dark': '#047857',
+          '--primary-light': '#ecfdf5',
+          '--bg': '#f2f8f5',
+          '--card': '#ffffff',
+          '--text': '#1f332a',
+          '--muted': '#6b8579',
+          '--border': '#d1fae5',
+          '--success': '#10b981',
+          '--warning': '#f59e0b',
+          '--danger': '#ef4444',
+          '--radius': '18px',
+          '--on-primary': '#ffffff',
+          '--header-bg': 'linear-gradient(135deg, #065f46 0%, #10b981 100%)',
+          '--btn-bg': 'linear-gradient(135deg, #047857 0%, #10b981 100%)',
+          '--chart-line': '#047857',
+          '--chart-fill-top': 'rgba(16, 185, 129, 0.24)',
+          '--chart-fill-bottom': 'rgba(16, 185, 129, 0.01)'
+        }
+      },
+      {
+        id: 'latte',
+        name: '燕麥奶茶',
+        swatches: ['#d6a27e', '#9a5b32', '#fbf8f5'],
+        vars: {
+          '--primary': '#d6a27e',
+          '--primary-dark': '#9a5b32',
+          '--primary-light': '#faf3ed',
+          '--bg': '#fbf8f5',
+          '--card': '#ffffff',
+          '--text': '#433228',
+          '--muted': '#8c7668',
+          '--border': '#f0e4d8',
+          '--success': '#22c55e',
+          '--warning': '#f59e0b',
+          '--danger': '#e11d48',
+          '--radius': '18px',
+          '--on-primary': '#433228',
+          '--header-bg': 'linear-gradient(135deg, #854d27 0%, #b87a52 100%)',
+          '--btn-bg': 'linear-gradient(135deg, #9a5b32 0%, #c0855e 100%)',
+          '--chart-line': '#9a5b32',
+          '--chart-fill-top': 'rgba(154, 91, 50, 0.22)',
+          '--chart-fill-bottom': 'rgba(214, 162, 126, 0.02)'
+        }
+      },
+      {
+        id: 'sky_blue',
+        name: '晴空冰藍',
+        swatches: ['#7dd3fc', '#0284c7', '#f5faff'],
+        vars: {
+          '--primary': '#7dd3fc',
+          '--primary-dark': '#0284c7',
+          '--primary-light': '#f0f9ff',
+          '--bg': '#f5faff',
+          '--card': '#ffffff',
+          '--text': '#1e3246',
+          '--muted': '#688299',
+          '--border': '#e0f2fe',
+          '--success': '#10b981',
+          '--warning': '#fbbf24',
+          '--danger': '#f43f5e',
+          '--radius': '20px',
+          '--on-primary': '#1e3246',
+          '--header-bg': 'linear-gradient(135deg, #0369a1 0%, #38bdf8 100%)',
+          '--btn-bg': 'linear-gradient(135deg, #0284c7 0%, #38bdf8 100%)',
+          '--chart-line': '#0284c7',
+          '--chart-fill-top': 'rgba(2, 132, 199, 0.22)',
+          '--chart-fill-bottom': 'rgba(125, 211, 252, 0.02)'
+        }
+      }
+    ];
+
     const defaultState = {
+      themeId: 'indigo',
       defaultBudget: 15000,
       budgets: {},
       bankAccounts: [
@@ -1285,6 +1519,11 @@
         { id: 'p_3', name: '健康餐盒', amount: 120, categoryId: 'cat_food', methodId: 'pm_ctbc_lp' },
         { id: 'p_4', name: '飲料', amount: 50, categoryId: 'cat_food', methodId: 'pm_ts_rc' }
       ],
+      savingsSourceId: 'EXTERNAL_SALARY',
+      savingsPlan: [
+        { id: 'sp_1', targetAccountId: 'ba_taishin', amount: 5000, note: '發薪定期儲蓄' },
+        { id: 'sp_2', targetAccountId: 'ba_huanan', amount: 3000, note: '預備金存入' }
+      ],
       transactions: [],
       transfers: [],
       paidBills: {},
@@ -1298,6 +1537,7 @@
     // 編輯狀態
     let editingTxId = null;
     let reimbursingTxId = null;
+    let editingSavingsId = null;
     let editingBankId = null;
     let editingMethodId = null;
     let editingPresetId = null;
@@ -1319,6 +1559,8 @@
         const merged = { ...JSON.parse(JSON.stringify(defaultState)), ...parsed };
         if (!merged.budgets || typeof merged.budgets !== 'object') merged.budgets = {};
         if (!Array.isArray(merged.assetHistory)) merged.assetHistory = [];
+        if (!Array.isArray(merged.savingsPlan)) merged.savingsPlan = JSON.parse(JSON.stringify(defaultState.savingsPlan));
+        if (!merged.themeId) merged.themeId = 'indigo';
         if (parsed.budget !== undefined && parsed.defaultBudget === undefined) {
           merged.defaultBudget = Number(parsed.budget) || 15000;
         }
@@ -1335,6 +1577,26 @@
       } catch (e) {
         return JSON.parse(JSON.stringify(defaultState));
       }
+    }
+
+    function applyTheme(themeId) {
+      const theme = THEMES.find(t => t.id === themeId) || THEMES[0];
+      const root = document.documentElement;
+      Object.entries(theme.vars).forEach(([k, v]) => {
+        root.style.setProperty(k, v);
+      });
+      const metaTheme = document.getElementById('metaThemeColor');
+      if (metaTheme) metaTheme.setAttribute('content', theme.vars['--primary-dark']);
+      updateAppleTouchIcon(theme.vars['--primary-dark'], theme.vars['--primary']);
+    }
+
+    function selectTheme(themeId) {
+      state.themeId = themeId;
+      applyTheme(themeId);
+      saveState();
+      renderAll();
+      const theme = THEMES.find(t => t.id === themeId);
+      if (theme) showToast(`已切換為「${theme.name}」配色`);
     }
 
     function getTotalAssets() {
@@ -1404,7 +1666,6 @@
       return state.bankAccounts.find(b => b.id === id);
     }
 
-    // 取得完整帳戶顯示名稱（若為子帳戶則顯示「主帳戶 / 子帳戶」）
     function getFullBankName(bank) {
       if (!bank) return '未指定帳戶';
       if (bank.parentId) {
@@ -1414,7 +1675,6 @@
       return bank.name;
     }
 
-    // 依階層排序所有帳戶（主帳戶緊接其下屬子帳戶）
     function getHierarchicalBankAccounts() {
       const parents = state.bankAccounts.filter(b => !b.parentId);
       const result = [];
@@ -1423,14 +1683,12 @@
         const children = state.bankAccounts.filter(c => c.parentId === p.id);
         children.forEach(c => result.push(c));
       });
-      // 防呆：若有孤立子帳戶也一併列入
       state.bankAccounts.forEach(b => {
         if (!result.some(r => r.id === b.id)) result.push(b);
       });
       return result;
     }
 
-    // 取得單筆消費扣除報銷後的「實付淨額」
     function getNetAmount(tx) {
       const gross = Number(tx.amount) || 0;
       const reimb = Number(tx.reimbursedAmount) || 0;
@@ -1655,7 +1913,6 @@
       }
     }
 
-    // ---- 編輯單筆消費 ----
     function startEditTransaction(id) {
       const tx = state.transactions.find(t => t.id === id);
       if (!tx) return;
@@ -1796,12 +2053,10 @@
 
       if (editingTxId === id) cancelEditTransaction();
 
-      // 1. 退回即時扣款
       if (tx.methodType === 'debit' && tx.linkedAccountId) {
         const bank = getBankById(tx.linkedAccountId);
         if (bank) bank.balance += Number(tx.amount);
       }
-      // 2. 扣回已入帳的報銷款
       if (Number(tx.reimbursedAmount) > 0 && tx.reimburseAccountId) {
         const rBank = getBankById(tx.reimburseAccountId);
         if (rBank) rBank.balance -= Number(tx.reimbursedAmount);
@@ -1876,14 +2131,12 @@
         return;
       }
 
-      // 1. 若原本已有報銷入帳，先從舊帳戶扣回
       const oldReimb = Number(tx.reimbursedAmount) || 0;
       if (oldReimb > 0 && tx.reimburseAccountId) {
         const oldBank = getBankById(tx.reimburseAccountId);
         if (oldBank) oldBank.balance -= oldReimb;
       }
 
-      // 2. 若新的報銷金額 > 0，加進指定的收款帳戶
       if (newReimb > 0 && newAccId) {
         const newBank = getBankById(newAccId);
         if (newBank) newBank.balance += newReimb;
@@ -1992,12 +2245,47 @@
       }).join('');
     }
 
-    // ==================== 分頁 2：帳戶、子帳戶、財產趨勢與轉帳 ====================
+    // ==================== 分頁 2：帳戶、一鍵存錢、財產趨勢與轉帳 ====================
     function renderAccountsPage() {
       const totalAssets = getTotalAssets();
       document.getElementById('totalAssetDisplay').textContent = `$${totalAssets.toLocaleString()}`;
 
-      // 渲染主帳戶與子帳戶階層卡片
+      const allBanks = getHierarchicalBankAccounts();
+
+      // 1. 一鍵存錢區塊渲染
+      const sourceSel = document.getElementById('savingsSourceSelect');
+      sourceSel.innerHTML =
+        `<option value="EXTERNAL_SALARY">💵 外部薪資直接入帳（不扣現有帳戶餘額）</option>` +
+        allBanks.map(b =>
+          `<option value="${b.id}">🏦 從「${escapeHtml(getFullBankName(b))}」轉出分配 ($${Number(b.balance).toLocaleString()})</option>`
+        ).join('');
+      if (state.savingsSourceId && (state.savingsSourceId === 'EXTERNAL_SALARY' || allBanks.some(b => b.id === state.savingsSourceId))) {
+        sourceSel.value = state.savingsSourceId;
+      }
+
+      const validRules = (state.savingsPlan || []).filter(r => getBankById(r.targetAccountId) && Number(r.amount) > 0);
+      const planTotal = validRules.reduce((s, r) => s + Number(r.amount), 0);
+      const previewContainer = document.getElementById('savingsPlanPreviewList');
+
+      if (!validRules.length) {
+        previewContainer.innerHTML = '<div style="font-size:13px; color:var(--muted); text-align:center; padding:8px 0;">尚未設定存錢分配項目，請點右上角「設定分配規則」</div>';
+      } else {
+        previewContainer.innerHTML = validRules.map(r => {
+          const b = getBankById(r.targetAccountId);
+          return `
+            <div class="save-plan-row">
+              <div>
+                <div class="save-plan-target">${escapeHtml(getFullBankName(b))}</div>
+                ${r.note ? `<div class="save-plan-note">${escapeHtml(r.note)}</div>` : ''}
+              </div>
+              <div class="save-plan-amt">+$${Number(r.amount).toLocaleString()}</div>
+            </div>
+          `;
+        }).join('');
+      }
+      document.getElementById('executeSavingsBtn').textContent = `✨ 一鍵執行存錢 ($${planTotal.toLocaleString()})`;
+
+      // 2. 主帳戶與子帳戶階層卡片
       const topAccounts = state.bankAccounts.filter(b => !b.parentId);
       const renderedIds = new Set();
 
@@ -2061,13 +2349,12 @@
       });
       document.getElementById('bankAccountOverviewList').innerHTML = html;
 
-      // 轉帳下拉選單（含子帳戶）
+      // 3. 轉帳下拉選單
       const fromSel = document.getElementById('transferFromSelect');
       const toSel = document.getElementById('transferToSelect');
       const prevFrom = fromSel.value;
       const prevTo = toSel.value;
 
-      const allBanks = getHierarchicalBankAccounts();
       const optionsHtml = allBanks.map(b =>
         `<option value="${b.id}">${escapeHtml(getFullBankName(b))} ($${Number(b.balance).toLocaleString()})</option>`
       ).join('');
@@ -2086,7 +2373,80 @@
       renderTransferLogs();
     }
 
-    // ==================== 財產趨勢圖（離線純 Canvas + 歷史回推） ====================
+    function saveSavingsSourcePreference() {
+      state.savingsSourceId = document.getElementById('savingsSourceSelect').value;
+      saveState();
+    }
+
+    function goToSavingsManage() {
+      const manageNavBtn = document.getElementById('nav-manage');
+      switchTab('manage', manageNavBtn);
+      setTimeout(() => {
+        const sec = document.getElementById('savingsManageSection');
+        if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    }
+
+    function executeOneClickSavings() {
+      const validRules = (state.savingsPlan || []).filter(r => getBankById(r.targetAccountId) && Number(r.amount) > 0);
+      if (!validRules.length) {
+        showToast('請先在「管理」設定存錢分配項目');
+        return;
+      }
+
+      const sourceId = document.getElementById('savingsSourceSelect').value || 'EXTERNAL_SALARY';
+      const isExternal = sourceId === 'EXTERNAL_SALARY';
+      const sourceBank = isExternal ? null : getBankById(sourceId);
+
+      if (!isExternal && !sourceBank) {
+        showToast('找不到指定的轉出帳戶');
+        return;
+      }
+
+      // 檢查是否有「自己轉給自己」的項目
+      const effectiveRules = validRules.filter(r => isExternal || r.targetAccountId !== sourceId);
+      if (!effectiveRules.length) {
+        showToast('目標帳戶與轉出帳戶相同，無需轉帳');
+        return;
+      }
+
+      const totalAmt = effectiveRules.reduce((s, r) => s + Math.round(Number(r.amount)), 0);
+      const sourceLabel = isExternal ? '外部薪資直接入帳' : `從「${getFullBankName(sourceBank)}」轉出`;
+      const detailLines = effectiveRules.map(r => `・${getFullBankName(getBankById(r.targetAccountId))}：+$${Math.round(Number(r.amount)).toLocaleString()}`).join('\n');
+
+      if (!confirm(`確認執行一鍵存錢？（${sourceLabel}，合計 $${totalAmt.toLocaleString()}）\n\n${detailLines}`)) {
+        return;
+      }
+
+      const today = getTodayStr();
+      effectiveRules.forEach((r, idx) => {
+        const amt = Math.round(Number(r.amount));
+        const targetBank = getBankById(r.targetAccountId);
+        if (!targetBank) return;
+
+        if (!isExternal && sourceBank) {
+          sourceBank.balance -= amt;
+        }
+        targetBank.balance += amt;
+
+        state.transfers.unshift({
+          id: 'tr_' + Date.now() + '_' + idx,
+          date: today,
+          fromAccountId: isExternal ? 'EXTERNAL_SALARY' : sourceBank.id,
+          fromAccountName: isExternal ? '薪資入帳' : getFullBankName(sourceBank),
+          toAccountId: targetBank.id,
+          toAccountName: getFullBankName(targetBank),
+          amount: amt,
+          note: r.note ? `一鍵存錢・${r.note}` : '一鍵存錢'
+        });
+      });
+
+      saveState();
+      renderAll();
+      showToast(`✨ 已完成一鍵存錢，共存入 $${totalAmt.toLocaleString()}！`);
+    }
+
+    // ==================== 財產趨勢圖 ====================
     function setTrendRange(range, btnEl) {
       trendRange = range;
       document.querySelectorAll('.range-pill').forEach(b => b.classList.remove('active'));
@@ -2098,7 +2458,6 @@
       const today = getTodayStr();
       const currentTotal = getTotalAssets();
 
-      // 建立每日淨流出映射（即時扣款 + 繳卡費 - 報銷入帳）用於無快照日期的回推
       const dailyNetOutflow = {};
       state.transactions.forEach(t => {
         if (t.methodType === 'debit') {
@@ -2106,6 +2465,11 @@
         }
         if (Number(t.reimbursedAmount) > 0) {
           dailyNetOutflow[t.date] = (dailyNetOutflow[t.date] || 0) - Number(t.reimbursedAmount);
+        }
+      });
+      state.transfers.forEach(tr => {
+        if (tr.fromAccountId === 'EXTERNAL_SALARY') {
+          dailyNetOutflow[tr.date] = (dailyNetOutflow[tr.date] || 0) - Number(tr.amount);
         }
       });
       Object.values(state.paidBills || {}).forEach(pb => {
@@ -2130,12 +2494,10 @@
           runningVal = snapshotMap[dStr];
         }
         dailyPoints.unshift({ date: dStr, total: runningVal });
-        // 往更早一天回推：前一日餘額 = 當日餘額 + 當日淨支出
         runningVal = runningVal + (dailyNetOutflow[dStr] || 0);
       }
 
       if (range === '6m') {
-        // 每週取樣一點（約 26 點）讓半年曲線清晰不擁擠
         const sampled = [];
         for (let i = 0; i < dailyPoints.length; i += 7) {
           sampled.push(dailyPoints[i]);
@@ -2164,12 +2526,17 @@
       ctx.scale(dpr, dpr);
       ctx.clearRect(0, 0, parentWidth, height);
 
+      const cs = getComputedStyle(document.documentElement);
+      const lineColor = cs.getPropertyValue('--chart-line').trim() || '#3b4cca';
+      const fillTop = cs.getPropertyValue('--chart-fill-top').trim() || 'rgba(59, 76, 202, 0.24)';
+      const fillBottom = cs.getPropertyValue('--chart-fill-bottom').trim() || 'rgba(59, 76, 202, 0.01)';
+      const primaryDark = cs.getPropertyValue('--primary-dark').trim() || '#252f8a';
+
       const points = buildAssetSeries(trendRange);
       trendRenderedPoints = [];
 
       if (!points.length) return;
 
-      // 更新區間變化文字
       const firstVal = points[0].total;
       const lastVal = points[points.length - 1].total;
       const diff = lastVal - firstVal;
@@ -2204,7 +2571,6 @@
         maxV = maxV + padV;
       }
 
-      // 水平網格線與 Y 軸數字
       ctx.strokeStyle = '#eef2f6';
       ctx.lineWidth = 1;
       ctx.fillStyle = '#94a3b8';
@@ -2226,7 +2592,6 @@
         ctx.fillText(label, padLeft - 6, y);
       }
 
-      // 計算座標點
       const coords = points.map((p, idx) => {
         const x = padLeft + (points.length === 1 ? plotW / 2 : (idx / (points.length - 1)) * plotW);
         const y = padTop + plotH * (1 - (p.total - minV) / (maxV - minV));
@@ -2234,10 +2599,9 @@
       });
       trendRenderedPoints = coords;
 
-      // 漸層填色區域
       const grad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
-      grad.addColorStop(0, 'rgba(59, 76, 202, 0.25)');
-      grad.addColorStop(1, 'rgba(59, 76, 202, 0.01)');
+      grad.addColorStop(0, fillTop);
+      grad.addColorStop(1, fillBottom);
 
       ctx.beginPath();
       ctx.moveTo(coords[0].x, padTop + plotH);
@@ -2247,18 +2611,16 @@
       ctx.fillStyle = grad;
       ctx.fill();
 
-      // 趨勢主線
       ctx.beginPath();
       coords.forEach((c, i) => {
         if (i === 0) ctx.moveTo(c.x, c.y);
         else ctx.lineTo(c.x, c.y);
       });
-      ctx.strokeStyle = '#3b4cca';
+      ctx.strokeStyle = lineColor;
       ctx.lineWidth = 2.5;
       ctx.lineJoin = 'round';
       ctx.stroke();
 
-      // 節點圓點與 X 軸日期
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
       const step = Math.max(1, Math.floor(coords.length / 4));
@@ -2267,10 +2629,10 @@
         if (coords.length <= 10 || idx === 0 || idx === coords.length - 1 || idx % step === 0) {
           ctx.beginPath();
           ctx.arc(c.x, c.y, idx === coords.length - 1 ? 4.5 : 3, 0, Math.PI * 2);
-          ctx.fillStyle = idx === coords.length - 1 ? '#252f8a' : '#ffffff';
+          ctx.fillStyle = idx === coords.length - 1 ? primaryDark : '#ffffff';
           ctx.fill();
           ctx.lineWidth = 2;
-          ctx.strokeStyle = '#3b4cca';
+          ctx.strokeStyle = lineColor;
           ctx.stroke();
         }
 
@@ -2283,7 +2645,6 @@
       });
     }
 
-    // 點擊財產趨勢圖查看單日總資產
     document.getElementById('assetTrendCanvas').addEventListener('click', function(e) {
       if (!trendRenderedPoints.length) return;
       const rect = this.getBoundingClientRect();
@@ -2361,23 +2722,27 @@
     function deleteTransfer(trId) {
       const tr = state.transfers.find(x => x.id === trId);
       if (!tr) return;
-      if (!confirm(`確定撤銷這筆 $${tr.amount.toLocaleString()} 的轉帳？（雙方帳戶餘額將自動復原）`)) return;
+      if (!confirm(`確定撤銷這筆 $${tr.amount.toLocaleString()} 的轉帳？（相關帳戶餘額將自動復原）`)) return;
 
-      const fromBank = getBankById(tr.fromAccountId);
-      const toBank = getBankById(tr.toAccountId);
-      if (fromBank) fromBank.balance += Number(tr.amount);
-      if (toBank) toBank.balance -= Number(tr.amount);
+      if (tr.fromAccountId && tr.fromAccountId !== 'EXTERNAL_SALARY') {
+        const fromBank = getBankById(tr.fromAccountId);
+        if (fromBank) fromBank.balance += Number(tr.amount);
+      }
+      if (tr.toAccountId) {
+        const toBank = getBankById(tr.toAccountId);
+        if (toBank) toBank.balance -= Number(tr.amount);
+      }
 
       state.transfers = state.transfers.filter(x => x.id !== trId);
       saveState();
       renderAll();
-      showToast('已撤銷轉帳並復原餘額');
+      showToast('已撤銷紀錄並復原餘額');
     }
 
     function renderTransferLogs() {
       const container = document.getElementById('transferLogList');
       if (!state.transfers.length) {
-        container.innerHTML = '<div style="font-size:13px; color:var(--muted); text-align:center; padding:10px 0;">尚無轉帳紀錄</div>';
+        container.innerHTML = '<div style="font-size:13px; color:var(--muted); text-align:center; padding:10px 0;">尚無存錢或轉帳紀錄</div>';
         return;
       }
       container.innerHTML = state.transfers.slice(0, 15).map(tr => `
@@ -2557,7 +2922,8 @@
       ctx.fillStyle = '#ffffff';
       ctx.fill();
 
-      ctx.fillStyle = '#1e2433';
+      const textColor = getComputedStyle(document.documentElement).getPropertyValue('--text').trim() || '#1e2433';
+      ctx.fillStyle = textColor;
       ctx.font = 'bold 15px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -2596,22 +2962,64 @@
               <span>$${amt.toLocaleString()} (${pct}%)</span>
             </div>
             <div class="progress-track" style="height:8px; margin-bottom:0;">
-              <div class="progress-fill" style="width:${pct}%; background:var(--primary);"></div>
+              <div class="progress-fill" style="width:${pct}%; background:var(--primary-dark);"></div>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    // ==================== 分頁 4：管理（支援主/子帳戶、扣款方式、快記、分類編輯） ====================
+    // ==================== 分頁 4：管理（配色、存錢規則、帳戶、扣款方式、快記、分類） ====================
     function renderManagePage() {
+      const prevSavingsAcc = document.getElementById('newSavingsAccountSelect').value;
       const prevBankParent = document.getElementById('newBankParentSelect').value;
       const prevMethodBank = document.getElementById('newMethodLinkedBank').value;
       const prevPresetCat = document.getElementById('newPresetCat').value;
       const prevPresetMethod = document.getElementById('newPresetMethod').value;
 
-      // 1. 資金帳戶與子帳戶管理
+      // 0. 網頁配色組合渲染
+      const activeTheme = THEMES.find(t => t.id === state.themeId) || THEMES[0];
+      document.getElementById('currentThemeBadge').textContent = activeTheme.name;
+      document.getElementById('themeSelectorGrid').innerHTML = THEMES.map(t => {
+        const isActive = t.id === activeTheme.id;
+        return `
+          <button type="button" class="theme-option ${isActive ? 'active' : ''}" onclick="selectTheme('${t.id}')">
+            <span style="font-size:13px; font-weight:700; color:var(--text);">${escapeHtml(t.name)}</span>
+            <span class="theme-swatches">
+              ${t.swatches.map(hex => `<span class="swatch-dot" style="background:${hex};"></span>`).join('')}
+            </span>
+          </button>
+        `;
+      }).join('');
+
       const allBanks = getHierarchicalBankAccounts();
+
+      // 1. 一鍵存錢分配規則管理
+      document.getElementById('manageSavingsList').innerHTML = (state.savingsPlan || []).map(r => {
+        const b = getBankById(r.targetAccountId);
+        const bName = b ? getFullBankName(b) : '（帳戶已刪除）';
+        const isEditing = r.id === editingSavingsId;
+        return `
+          <div class="manage-item ${isEditing ? 'editing-item' : ''}">
+            <div style="min-width:0;">
+              <div style="font-weight:700;">${escapeHtml(bName)} · +$${Number(r.amount).toLocaleString()}</div>
+              ${r.note ? `<div style="font-size:12px; color:var(--muted);">${escapeHtml(r.note)}</div>` : ''}
+            </div>
+            <div class="btn-group-inline">
+              <button class="mini-btn" onclick="startEditSavingsRule('${r.id}')">編輯</button>
+              <button class="del-btn" onclick="deleteSavingsRule('${r.id}')">刪除</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('newSavingsAccountSelect').innerHTML = allBanks
+        .map(b => `<option value="${b.id}">${escapeHtml(getFullBankName(b))}</option>`).join('');
+      if (allBanks.some(b => b.id === prevSavingsAcc)) {
+        document.getElementById('newSavingsAccountSelect').value = prevSavingsAcc;
+      }
+
+      // 2. 資金帳戶與子帳戶管理
       document.getElementById('manageBankList').innerHTML = allBanks.map(b => {
         const isSub = Boolean(b.parentId);
         const isEditing = b.id === editingBankId;
@@ -2634,7 +3042,6 @@
         `;
       }).join('');
 
-      // 上層主帳戶選項（排除自己與已有子帳戶的帳戶）
       const topParents = state.bankAccounts.filter(b => !b.parentId && b.id !== editingBankId);
       document.getElementById('newBankParentSelect').innerHTML =
         `<option value="">無（設為獨立主帳戶）</option>` +
@@ -2643,7 +3050,7 @@
         document.getElementById('newBankParentSelect').value = prevBankParent;
       }
 
-      // 2. 扣款方式 / 信用卡管理
+      // 3. 扣款方式 / 信用卡管理
       document.getElementById('manageMethodList').innerHTML = state.paymentMethods.map(m => {
         const bank = getBankById(m.linkedAccountId);
         const bankName = getFullBankName(bank);
@@ -2671,7 +3078,7 @@
         document.getElementById('newMethodLinkedBank').value = prevMethodBank;
       }
 
-      // 3. 快記清單
+      // 4. 快記清單
       document.getElementById('managePresetList').innerHTML = state.presets.map(p => {
         const m = state.paymentMethods.find(x => x.id === p.methodId);
         const c = state.categories.find(x => x.id === p.categoryId);
@@ -2701,7 +3108,7 @@
         document.getElementById('newPresetMethod').value = prevPresetMethod;
       }
 
-      // 4. 分類清單
+      // 5. 分類清單
       document.getElementById('manageCatList').innerHTML = state.categories.map(c => {
         const isEditing = c.id === editingCatId;
         return `
@@ -2716,6 +3123,88 @@
       }).join('');
     }
 
+    // ---- 一鍵存錢規則：新增、編輯、刪除 ----
+    function startEditSavingsRule(id) {
+      const r = (state.savingsPlan || []).find(x => x.id === id);
+      if (!r) return;
+      editingSavingsId = id;
+
+      renderManagePage();
+      if (state.bankAccounts.some(b => b.id === r.targetAccountId)) {
+        document.getElementById('newSavingsAccountSelect').value = r.targetAccountId;
+      }
+      document.getElementById('newSavingsAmount').value = r.amount;
+      document.getElementById('newSavingsNote').value = r.note || '';
+
+      document.getElementById('savingsFormBox').classList.add('editing-form');
+      document.getElementById('savingsFormTitle').textContent = '✏️ 編輯存錢分配項目';
+      const btn = document.getElementById('savingsSubmitBtn');
+      btn.textContent = '儲存修改';
+      btn.classList.add('save-mode');
+      document.getElementById('savingsCancelBtn').style.display = 'inline-block';
+
+      document.getElementById('savingsFormBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function cancelEditSavingsRule() {
+      editingSavingsId = null;
+      document.getElementById('newSavingsAmount').value = '';
+      document.getElementById('newSavingsNote').value = '';
+
+      document.getElementById('savingsFormBox').classList.remove('editing-form');
+      document.getElementById('savingsFormTitle').textContent = '＋ 新增存錢分配項目';
+      const btn = document.getElementById('savingsSubmitBtn');
+      btn.textContent = '新增存錢項目';
+      btn.classList.remove('save-mode');
+      document.getElementById('savingsCancelBtn').style.display = 'none';
+      renderManagePage();
+    }
+
+    function saveSavingsRule() {
+      const targetAccountId = document.getElementById('newSavingsAccountSelect').value;
+      const amount = Math.round(Number(document.getElementById('newSavingsAmount').value));
+      const note = document.getElementById('newSavingsNote').value.trim();
+
+      if (!targetAccountId || !amount || amount <= 0) {
+        showToast('請選擇存入帳戶並輸入大於 0 的金額');
+        return;
+      }
+      if (!Array.isArray(state.savingsPlan)) state.savingsPlan = [];
+
+      if (editingSavingsId) {
+        const target = state.savingsPlan.find(r => r.id === editingSavingsId);
+        if (target) {
+          target.targetAccountId = targetAccountId;
+          target.amount = amount;
+          target.note = note;
+        }
+        cancelEditSavingsRule();
+        saveState();
+        renderAll();
+        showToast('已更新存錢分配項目');
+      } else {
+        state.savingsPlan.push({
+          id: 'sp_' + Date.now(),
+          targetAccountId,
+          amount,
+          note
+        });
+        document.getElementById('newSavingsAmount').value = '';
+        document.getElementById('newSavingsNote').value = '';
+        saveState();
+        renderAll();
+        showToast('已新增存錢分配項目');
+      }
+    }
+
+    function deleteSavingsRule(id) {
+      if (editingSavingsId === id) cancelEditSavingsRule();
+      state.savingsPlan = (state.savingsPlan || []).filter(r => r.id !== id);
+      saveState();
+      renderAll();
+      showToast('已刪除存錢項目');
+    }
+
     // ---- 資金帳戶與子帳戶：新增、編輯、刪除 ----
     function startEditBank(id) {
       const b = getBankById(id);
@@ -2727,7 +3216,6 @@
       renderManagePage();
       document.getElementById('newBankParentSelect').value = b.parentId || '';
 
-      // 若該主帳戶底下已有子帳戶，避免設為別人的子帳戶（維持兩層結構）
       const hasChildren = state.bankAccounts.some(c => c.parentId === id);
       document.getElementById('newBankParentSelect').disabled = hasChildren;
 
@@ -2769,7 +3257,6 @@
           target.name = name;
           target.balance = bal;
           target.parentId = parentId;
-          // 同步更新歷史消費紀錄上的帳戶顯示名稱
           state.transactions.forEach(t => {
             if (t.linkedAccountId === editingBankId) {
               t.linkedAccountName = getFullBankName(target);
@@ -3137,6 +3624,7 @@
           state = { ...JSON.parse(JSON.stringify(defaultState)), ...data };
           if (!state.budgets || typeof state.budgets !== 'object') state.budgets = {};
           if (!Array.isArray(state.assetHistory)) state.assetHistory = [];
+          if (!Array.isArray(state.savingsPlan)) state.savingsPlan = [];
           state.bankAccounts = state.bankAccounts.map(b => ({ ...b, parentId: b.parentId || null }));
           state.transactions = state.transactions.map(t => ({
             ...t,
@@ -3144,6 +3632,7 @@
             reimburseAccountId: t.reimburseAccountId || null
           }));
           if (editingTxId) cancelEditTransaction();
+          applyTheme(state.themeId || 'indigo');
           saveState();
           renderAll();
           showToast('備份還原成功！');
@@ -3171,7 +3660,7 @@
       document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       document.getElementById('page-' + tabName).classList.add('active');
-      btnEl.classList.add('active');
+      if (btnEl) btnEl.classList.add('active');
       if (tabName === 'stats') renderStatsPage();
       if (tabName === 'accounts') renderAccountsPage();
     }
@@ -3188,16 +3677,15 @@
       return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     }
 
-    // 自動生成 iOS 桌面圖示
-    (function generateAppleIcon() {
+    function updateAppleTouchIcon(color1, color2) {
       try {
         const c = document.createElement('canvas');
         c.width = 180;
         c.height = 180;
         const ctx = c.getContext('2d');
         const grad = ctx.createLinearGradient(0, 0, 180, 180);
-        grad.addColorStop(0, '#2b3595');
-        grad.addColorStop(1, '#4c5fd5');
+        grad.addColorStop(0, color1 || '#2b3595');
+        grad.addColorStop(1, color2 || '#4c5fd5');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 180, 180);
         ctx.fillStyle = '#ffffff';
@@ -3207,7 +3695,7 @@
         ctx.fillText('$', 90, 94);
         document.getElementById('appleTouchIcon').href = c.toDataURL('image/png');
       } catch (e) {}
-    })();
+    }
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
@@ -3218,6 +3706,7 @@
     const todayStr = getTodayStr();
     document.getElementById('dateInput').value = todayStr;
     document.getElementById('transferDateInput').value = todayStr;
+    applyTheme(state.themeId || 'indigo');
     recordTodayAssetSnapshot();
     renderAll();
   </script>
