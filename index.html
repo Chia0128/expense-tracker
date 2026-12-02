@@ -193,13 +193,19 @@
       padding: 16px;
       margin-top: 14px;
       box-shadow: 0 2px 10px rgba(30, 36, 51, 0.04);
-      transition: box-shadow 0.25s ease, border-color 0.25s ease;
+      transition: box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
       border: 2px solid transparent;
     }
 
     .section-card.highlight-flash {
       border-color: var(--primary);
       box-shadow: 0 0 0 4px rgba(59, 76, 202, 0.14);
+    }
+
+    .section-card.editing-card {
+      border-color: var(--primary);
+      background: #fafbff;
+      box-shadow: 0 4px 16px rgba(59, 76, 202, 0.12);
     }
 
     .section-title {
@@ -379,15 +385,41 @@
     }
     .btn-primary:active { opacity: 0.92; }
 
+    .btn-primary-row {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-primary-row .btn-primary {
+      flex: 1;
+    }
+    .btn-cancel-lg {
+      padding: 13px 16px;
+      background: #fff;
+      color: var(--muted);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
     /* 明細列 */
     .tx-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 0;
+      padding: 10px 4px;
       border-bottom: 1px solid #f1f5f9;
+      border-radius: 10px;
+      gap: 8px;
     }
-    .tx-item:last-child { border-bottom: none; padding-bottom: 2px; }
+    .tx-item:last-child { border-bottom: none; padding-bottom: 4px; }
+    .tx-item.editing-tx {
+      background: #eef1ff;
+      padding-left: 8px;
+      padding-right: 8px;
+    }
 
     .tx-left {
       display: flex;
@@ -447,11 +479,15 @@
     .tx-right {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
     }
 
-    .tx-amount { font-size: 15px; font-weight: 700; }
+    .tx-amount {
+      font-size: 15px;
+      font-weight: 700;
+      margin-right: 2px;
+    }
 
     .del-btn {
       background: #fee2e2;
@@ -469,7 +505,7 @@
       color: var(--primary-dark);
       border: none;
       border-radius: 7px;
-      padding: 5px 9px;
+      padding: 4px 8px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
@@ -746,11 +782,11 @@
         <div id="presetList" class="preset-scroll"></div>
       </div>
 
-      <!-- 新增支出表單 -->
+      <!-- 新增 / 編輯支出表單 -->
       <div id="addExpenseCard" class="section-card">
         <div class="section-title">
-          <span>✏️ 新增支出</span>
-          <button type="button" class="budget-edit-btn" onclick="clearExpenseForm()">清空欄位</button>
+          <span id="expenseFormTitle">✏️ 新增支出</span>
+          <button type="button" id="expenseFormClearBtn" class="budget-edit-btn" onclick="clearExpenseForm()">清空欄位</button>
         </div>
 
         <div class="input-grid">
@@ -781,7 +817,10 @@
           <input type="text" id="noteInput" placeholder="例如：無糖豆漿、健康餐盒..." />
         </div>
 
-        <button class="btn-primary" onclick="addTransaction()">新增記帳</button>
+        <div class="btn-primary-row">
+          <button id="expenseSubmitBtn" class="btn-primary" onclick="saveTransaction()">新增記帳</button>
+          <button id="expenseCancelBtn" type="button" class="btn-cancel-lg" style="display:none;" onclick="cancelEditTransaction()">取消</button>
+        </div>
       </div>
 
       <!-- 本月每日獨立花費明細框 -->
@@ -894,7 +933,7 @@
         </div>
       </div>
 
-      <!-- 2. 扣款方式 / 信用卡管理（支援新增、修改、刪除） -->
+      <!-- 2. 扣款方式 / 信用卡管理 -->
       <div class="section-card">
         <div class="section-title"><span>💳 扣款方式 / 信用卡管理</span></div>
         <div id="manageMethodList"></div>
@@ -931,7 +970,7 @@
         </div>
       </div>
 
-      <!-- 3. 常用快記管理（支援新增、修改、刪除） -->
+      <!-- 3. 常用快記管理 -->
       <div class="section-card">
         <div class="section-title"><span>⚡ 常用快記按鈕管理</span></div>
         <div id="managePresetList"></div>
@@ -952,7 +991,7 @@
         </div>
       </div>
 
-      <!-- 4. 分類管理（支援新增、修改、刪除） -->
+      <!-- 4. 分類管理 -->
       <div class="section-card">
         <div class="section-title"><span>🏷️ 消費分類管理</span></div>
         <div id="manageCatList"></div>
@@ -1045,7 +1084,8 @@
     let selectedCatId = state.categories[0]?.id || '';
     let selectedMethodId = state.paymentMethods[0]?.id || '';
 
-    // 管理頁面編輯狀態
+    // 消費與管理頁面編輯狀態
+    let editingTxId = null;
     let editingMethodId = null;
     let editingPresetId = null;
     let editingCatId = null;
@@ -1259,13 +1299,16 @@
       setTimeout(() => card.classList.remove('highlight-flash'), 900);
       card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
-      showToast(`已帶入「${p.name} $${p.amount}」，確認付款方式後按新增！`);
+      const actionLabel = editingTxId ? '儲存修改' : '新增';
+      showToast(`已帶入「${p.name} $${p.amount}」，確認付款方式後按${actionLabel}！`);
     }
 
     function clearExpenseForm() {
       document.getElementById('amountInput').value = '';
       document.getElementById('noteInput').value = '';
-      document.getElementById('dateInput').value = getTodayStr();
+      if (!editingTxId) {
+        document.getElementById('dateInput').value = getTodayStr();
+      }
       updateMethodPreview();
     }
 
@@ -1322,11 +1365,60 @@
           : '';
       } else {
         document.getElementById('methodLinkedText').textContent = `🏦 扣款帳戶：${bankName}（目前餘額 $${bank ? bank.balance.toLocaleString() : 0}）`;
-        document.getElementById('methodDueText').textContent = '⚡ 即時扣款：新增後將自動從此帳戶扣除金額';
+        document.getElementById('methodDueText').textContent = editingTxId
+          ? '⚡ 即時扣款：儲存修改時將自動退回舊扣款並重扣此帳戶'
+          : '⚡ 即時扣款：新增後將自動從此帳戶扣除金額';
       }
     }
 
-    function addTransaction() {
+    // ---- 編輯單筆已紀錄消費 ----
+    function startEditTransaction(id) {
+      const tx = state.transactions.find(t => t.id === id);
+      if (!tx) return;
+
+      editingTxId = id;
+      document.getElementById('amountInput').value = tx.amount;
+      document.getElementById('dateInput').value = tx.date;
+      document.getElementById('noteInput').value = tx.note || '';
+
+      if (state.categories.some(c => c.id === tx.categoryId)) {
+        selectedCatId = tx.categoryId;
+      }
+      if (state.paymentMethods.some(m => m.id === tx.methodId)) {
+        selectedMethodId = tx.methodId;
+      }
+
+      const card = document.getElementById('addExpenseCard');
+      card.classList.add('editing-card');
+      document.getElementById('expenseFormTitle').textContent = '✏️ 編輯消費紀錄';
+      document.getElementById('expenseSubmitBtn').textContent = '儲存修改';
+      document.getElementById('expenseCancelBtn').style.display = 'inline-block';
+
+      renderSelectors();
+      updateMethodPreview();
+      renderDailyTransactions();
+
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      showToast('已載入消費紀錄，修改完成請按「儲存修改」');
+    }
+
+    function cancelEditTransaction() {
+      editingTxId = null;
+      document.getElementById('amountInput').value = '';
+      document.getElementById('noteInput').value = '';
+      document.getElementById('dateInput').value = getTodayStr();
+
+      const card = document.getElementById('addExpenseCard');
+      card.classList.remove('editing-card');
+      document.getElementById('expenseFormTitle').textContent = '✏️ 新增支出';
+      document.getElementById('expenseSubmitBtn').textContent = '新增記帳';
+      document.getElementById('expenseCancelBtn').style.display = 'none';
+
+      updateMethodPreview();
+      renderDailyTransactions();
+    }
+
+    function saveTransaction() {
       const amount = Number(document.getElementById('amountInput').value);
       if (!amount || amount <= 0) {
         showToast('請輸入大於 0 的金額');
@@ -1340,6 +1432,47 @@
       const bank = method ? getBankById(method.linkedAccountId) : null;
       const billing = calcBillingDates(dateStr, method);
 
+      if (editingTxId) {
+        const target = state.transactions.find(t => t.id === editingTxId);
+        if (target) {
+          // 1. 若原本是即時扣款，先將舊金額退回原帳戶
+          if (target.methodType === 'debit' && target.linkedAccountId) {
+            const oldBank = getBankById(target.linkedAccountId);
+            if (oldBank) oldBank.balance += Number(target.amount);
+          }
+          // 2. 若修改後為即時扣款，從新帳戶扣除新金額
+          if (method && method.type === 'debit' && bank) {
+            bank.balance -= roundedAmt;
+          }
+          // 3. 更新該筆消費內容
+          target.date = dateStr;
+          target.amount = roundedAmt;
+          target.categoryId = cat ? cat.id : '';
+          target.categoryName = cat ? cat.name : '未分類';
+          target.categoryIcon = cat ? cat.icon : '📌';
+          target.methodId = method ? method.id : '';
+          target.methodName = method ? method.name : '現金';
+          target.methodType = method ? method.type : 'debit';
+          target.linkedAccountId = bank ? bank.id : '';
+          target.linkedAccountName = bank ? bank.name : '未指定';
+          target.dueDateStr = billing ? billing.dueDateStr : null;
+          target.closeDateStr = billing ? billing.closeDateStr : null;
+          target.note = note;
+        }
+
+        cancelEditTransaction();
+        saveState();
+
+        const [ty, tm] = dateStr.split('-').map(Number);
+        viewYear = ty;
+        viewMonth = tm;
+
+        renderAll();
+        showToast('已儲存消費修改！');
+        return;
+      }
+
+      // 新增模式
       if (method && method.type === 'debit' && bank) {
         bank.balance -= roundedAmt;
       }
@@ -1380,6 +1513,10 @@
         ? `確定刪除這筆紀錄？（將自動退回 $${tx.amount.toLocaleString()} 至「${tx.linkedAccountName}」）`
         : '確定刪除這筆信用卡消費紀錄？';
       if (!confirm(msg)) return;
+
+      if (editingTxId === id) {
+        cancelEditTransaction();
+      }
 
       if (tx.methodType === 'debit' && tx.linkedAccountId) {
         const bank = getBankById(tx.linkedAccountId);
@@ -1424,8 +1561,9 @@
             const parts = t.dueDateStr.split('-');
             dueBadge = `<span class="due-tag">${Number(parts[1])}/${Number(parts[2])} 繳費</span>`;
           }
+          const isEditing = t.id === editingTxId;
           return `
-            <div class="tx-item">
+            <div class="tx-item ${isEditing ? 'editing-tx' : ''}">
               <div class="tx-left">
                 <div class="tx-icon">${t.categoryIcon || '📌'}</div>
                 <div class="tx-info">
@@ -1439,6 +1577,7 @@
               </div>
               <div class="tx-right">
                 <div class="tx-amount">$${Number(t.amount).toLocaleString()}</div>
+                <button class="mini-btn" onclick="startEditTransaction('${t.id}')">編輯</button>
                 <button class="del-btn" onclick="deleteTransaction('${t.id}')">刪</button>
               </div>
             </div>
@@ -1806,7 +1945,6 @@
 
     // ==================== 分頁 4：管理（支援新增、修改、刪除） ====================
     function renderManagePage() {
-      // 保留目前下拉選單值（避免編輯時重繪被重置）
       const prevMethodBank = document.getElementById('newMethodLinkedBank').value;
       const prevPresetCat = document.getElementById('newPresetCat').value;
       const prevPresetMethod = document.getElementById('newPresetMethod').value;
@@ -2006,7 +2144,6 @@
           target.linkedAccountId = linkedAccountId;
           target.statementDay = statementDay;
           target.dueDay = dueDay;
-          // 同步更新歷史明細的卡片名稱顯示
           state.transactions.forEach(t => {
             if (t.methodId === editingMethodId) {
               t.methodName = name;
@@ -2168,7 +2305,6 @@
         if (target) {
           target.icon = icon;
           target.name = name;
-          // 同步更新歷史明細的分類名稱與圖示
           state.transactions.forEach(t => {
             if (t.categoryId === editingCatId) {
               t.categoryName = name;
@@ -2238,6 +2374,7 @@
           }
           state = { ...JSON.parse(JSON.stringify(defaultState)), ...data };
           if (!state.budgets || typeof state.budgets !== 'object') state.budgets = {};
+          if (editingTxId) cancelEditTransaction();
           saveState();
           renderAll();
           showToast('備份還原成功！');
