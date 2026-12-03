@@ -607,17 +607,6 @@
         </div>
       </div>
 
-      <div class="section-card">
-        <div class="section-title"><span>💳 本月各扣款方式支出累計</span></div>
-        <div id="methodSummaryList"></div>
-      </div>
-
-      <div class="section-card">
-        <div class="section-title"><span>🏦 本月各帳戶支出歸屬累計</span></div>
-        <div id="bankSpendSummaryList"></div>
-      </div>
-    </div>
-
     <!-- ==================== 分頁 4：管理 ==================== -->
     <div id="page-manage" class="tab-page">
       <div id="manage-menu" class="settings-menu-card">
@@ -2775,8 +2764,6 @@
       const expenseTxs = monthTxs.filter(t => (t.type || 'expense') === 'expense');
       const incomeTxs = monthTxs.filter(t => t.type === 'income');
       renderDonutChart(statsPieMode === 'income' ? incomeTxs : expenseTxs);
-      renderBarList('methodSummaryList', expenseTxs, t => t.methodName);
-      renderBarList('bankSpendSummaryList', expenseTxs, t => t.linkedAccountName || '未指定');
     }
 
     function renderDonutChart(txs) {
@@ -2837,30 +2824,6 @@
       }).join('');
     }
 
-    function renderBarList(containerId, txs, keyFn) {
-      const container = document.getElementById(containerId);
-      const total = txs.reduce((s, t) => s + getNetAmount(t), 0);
-      const map = {};
-      txs.forEach(t => { const k = keyFn(t); map[k] = (map[k] || 0) + getNetAmount(t); });
-      const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
-      if (!entries.length) {
-        container.innerHTML = '<div style="font-size:13px; color:var(--muted); text-align:center; padding:8px 0;">本月尚無消費紀錄</div>';
-        return;
-      }
-      container.innerHTML = entries.map(([name, amt]) => {
-        const pct = total > 0 ? Math.round((amt / total) * 100) : 0;
-        return `
-          <div style="margin-bottom:10px;">
-            <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;">
-              <span><strong>${escapeHtml(name)}</strong></span><span>$${amt.toLocaleString()} (${pct}%)</span>
-            </div>
-            <div class="progress-track" style="height:8px; margin-bottom:0;">
-              <div class="progress-fill" style="width:${pct}%; background:var(--primary-dark);"></div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
 
     // ==================== 分頁 4：管理選單與子頁面 ====================
     const SUBVIEW_TITLES = {
