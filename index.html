@@ -240,7 +240,7 @@
     .tab-page { display: none; }
     .tab-page.active { display: block; }
 
-    .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%) translateY(-80px); background: var(--text); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,0.22); transition: transform 0.25s; z-index: 120; max-width: 90%; text-align: center; }
+    .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%) translateY(-80px); background: #0f172a; color: #f8fafc; border: 1px solid rgba(255,255,255,0.16); padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,0.32); transition: transform 0.25s; z-index: 120; max-width: 90%; text-align: center; }
     .toast.show { transform: translateX(-50%) translateY(0); }
 
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.48); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 90; }
@@ -2876,7 +2876,8 @@
         startAngle = endAngle;
       });
 
-      ctx.beginPath(); ctx.arc(cx, cy, innerR, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
+      const cardBg = getComputedStyle(document.documentElement).getPropertyValue('--card').trim() || '#ffffff';
+      ctx.beginPath(); ctx.arc(cx, cy, innerR, 0, Math.PI * 2); ctx.fillStyle = cardBg; ctx.fill();
       const activeItem = items.find(it => it.name === selectedPieCategory);
       ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--text').trim() || '#1e2433';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
