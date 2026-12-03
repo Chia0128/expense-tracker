@@ -154,7 +154,6 @@
     .bank-group-total { display: inline-block; margin-top: 4px; font-size: 11px; font-weight: 700; color: var(--primary-dark); background: var(--card); border: 1px solid var(--border); padding: 1px 7px; border-radius: 6px; }
     .bank-balance { font-size: 17px; font-weight: 800; color: var(--text); text-align: right; }
 
-    /* 帳戶專屬明細子頁面 */
     .filter-pills-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; margin-bottom: 10px; }
     .filter-pills-scroll::-webkit-scrollbar { display: none; }
     .filter-pill { flex: 0 0 auto; border: 1.5px solid var(--border); background: var(--card); color: var(--muted); font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px; cursor: pointer; }
@@ -174,8 +173,15 @@
 
     .chart-wrap { display: flex; flex-direction: column; align-items: center; }
     canvas { max-width: 100%; }
+    #pieCanvas { cursor: pointer; }
     .legend-list { width: 100%; margin-top: 12px; }
     .legend-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 13px; border-bottom: 1px dashed var(--border); }
+    .legend-row.clickable { cursor: pointer; border-radius: 8px; padding: 7px 6px; transition: background 0.15s; }
+    .legend-row.clickable:hover { background: var(--primary-light); }
+    .legend-row.active-cat { background: var(--primary-light); border-bottom-color: transparent; font-weight: 700; }
+    .cat-detail-panel { width: 100%; margin-top: 12px; padding: 12px; background: var(--primary-light); border: 1px solid var(--border); border-radius: calc(var(--radius) - 4px); }
+    .cat-detail-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border); font-size: 13px; font-weight: 800; color: var(--primary-dark); }
+    .cat-detail-sub { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
     .legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 6px; }
 
     .bill-merge-box { background: var(--card); border: 1.5px dashed var(--primary-dark); border-radius: calc(var(--radius) - 6px); padding: 9px 11px; margin-bottom: 10px; font-size: 12px; color: var(--text); }
@@ -288,7 +294,6 @@
   <div class="container">
     <!-- ==================== 分頁 1：記帳 ==================== -->
     <div id="page-record" class="tab-page active">
-      <!-- 記帳主畫面總覽 -->
       <div id="recordMainView">
         <div class="summary-card">
           <div class="summary-grid-3">
@@ -321,7 +326,6 @@
           </div>
         </div>
 
-        <!-- 點擊進入新增支出/收入 -->
         <button type="button" class="record-entry-card" onclick="openRecordSubView()">
           <div class="menu-item-left">
             <div class="menu-item-icon">✏️</div>
@@ -335,7 +339,6 @@
           </div>
         </button>
 
-        <!-- 一鍵常用快記 -->
         <div id="presetSectionCard" class="section-card">
           <div class="section-title">
             <span>⚡ 一鍵常用快記</span>
@@ -344,7 +347,6 @@
           <div id="presetList" class="preset-scroll"></div>
         </div>
 
-        <!-- 本月每日獨立收支明細框 -->
         <div class="section-header-bar">
           <span>📅 本月每日收支</span>
           <span id="txCountLabel" style="font-size:12px; color:var(--muted); font-weight:600;">0 筆</span>
@@ -352,7 +354,6 @@
         <div id="dailyTxContainer"></div>
       </div>
 
-      <!-- 點擊進入的「新增 / 編輯支出與收入」子畫面 -->
       <div id="recordFormSubView" style="display:none;">
         <div class="subview-back-bar">
           <button type="button" class="back-btn" onclick="closeRecordSubView()">‹ 返回記帳總覽</button>
@@ -414,7 +415,6 @@
 
     <!-- ==================== 分頁 2：帳戶、一鍵存錢、財產趨勢與轉帳 ==================== -->
     <div id="page-accounts" class="tab-page">
-      <!-- 帳戶主畫面總覽 -->
       <div id="accountsMainView">
         <div class="summary-card">
           <div class="summary-label">所有帳戶與子帳戶總餘額</div>
@@ -424,7 +424,6 @@
           </div>
         </div>
 
-        <!-- 點擊進入一鍵存錢 -->
         <button type="button" class="record-entry-card" onclick="openAccountsSubView('savings')">
           <div class="menu-item-left">
             <div class="menu-item-icon">💰</div>
@@ -439,7 +438,6 @@
           </div>
         </button>
 
-        <!-- 點擊進入帳戶 / 子帳戶間轉帳 -->
         <button type="button" class="record-entry-card" style="margin-top:10px;" onclick="openAccountsSubView('transfer')">
           <div class="menu-item-left">
             <div class="menu-item-icon">🔄</div>
@@ -499,14 +497,12 @@
         </div>
       </div>
 
-      <!-- 點擊進入的「一鍵存錢 / 轉帳 / 單一帳戶過去明細」子畫面 -->
       <div id="accountsSubViewWrap" style="display:none;">
         <div class="subview-back-bar">
           <button type="button" class="back-btn" onclick="closeAccountsSubView()">‹ 返回帳戶總覽</button>
           <span id="accountsSubViewTitle" class="subview-title">一鍵存錢</span>
         </div>
 
-        <!-- 子畫面 1：一鍵存錢（發薪分配） -->
         <div id="acc-subview-savings" style="display:none;">
           <div class="section-card" style="margin-top:0;">
             <div class="section-title">
@@ -520,7 +516,6 @@
           </div>
         </div>
 
-        <!-- 子畫面 2：帳戶 / 子帳戶間轉帳 -->
         <div id="acc-subview-transfer" style="display:none;">
           <div class="section-card" style="margin-top:0;">
             <div class="section-title"><span>🔄 帳戶 / 子帳戶間轉帳</span></div>
@@ -552,7 +547,6 @@
           </div>
         </div>
 
-        <!-- 子畫面 3：單一帳戶過去消費與異動明細 -->
         <div id="acc-subview-detail" style="display:none;">
           <div class="section-card" style="margin-top:0;">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
@@ -601,11 +595,14 @@
             <button type="button" id="statsPieIncBtn" class="range-pill" onclick="setStatsPieMode('income')">收入</button>
           </div>
         </div>
+
         <div class="chart-wrap">
           <canvas id="pieCanvas" width="220" height="220"></canvas>
           <div id="pieLegend" class="legend-list"></div>
+          <div id="pieCategoryDetail" class="cat-detail-panel" style="display:none;"></div>
         </div>
       </div>
+    </div>
 
     <!-- ==================== 分頁 4：管理 ==================== -->
     <div id="page-manage" class="tab-page">
@@ -1040,13 +1037,14 @@
     let editingPresetId = null;
     let editingCatId = null;
 
-    // 單一帳戶過去明細檢視狀態
     let activeDetailBankId = null;
     let detailIncludeSub = false;
     let detailFilterType = 'all';
 
     let catManageType = 'expense';
     let statsPieMode = 'expense';
+    let selectedPieCategory = null;
+    let pieChartSlices = [];
     let trendRange = '7d';
     let trendCustomStart = '';
     let trendCustomEnd = '';
@@ -1222,6 +1220,7 @@
       viewMonth += delta;
       if (viewMonth > 12) { viewMonth = 1; viewYear++; }
       if (viewMonth < 1) { viewMonth = 12; viewYear--; }
+      selectedPieCategory = null;
       renderAll();
     }
 
@@ -1230,7 +1229,6 @@
       return state.transactions.filter(t => t.date.startsWith(prefix));
     }
 
-    // ==================== 記帳子畫面開關 ====================
     function openRecordSubView(initialMode) {
       if (initialMode) recordMode = initialMode;
       document.getElementById('recordMainView').style.display = 'none';
@@ -1254,7 +1252,6 @@
       renderDailyTransactions();
     }
 
-    // ==================== 帳戶子畫面開關（一鍵存錢 / 轉帳 / 單一帳戶過去明細） ====================
     function openAccountsSubView(viewKey) {
       document.getElementById('accountsMainView').style.display = 'none';
       document.getElementById('accountsSubViewWrap').style.display = 'block';
@@ -1285,7 +1282,6 @@
       renderAssetTrendChart();
     }
 
-    // ==================== 點開單一帳戶看過去消費與異動明細 ====================
     function openAccountDetail(bankId) {
       const bank = getBankById(bankId);
       if (!bank) return;
@@ -1521,7 +1517,6 @@
       `).join('');
     }
 
-    // ==================== 總覽與預算（剩餘預算 / 剩餘日數 / 日均） ====================
     function renderSummaryAndBudget() {
       const monthTxs = getMonthTransactions(viewYear, viewMonth);
       const expenseSum = monthTxs.filter(t => (t.type || 'expense') === 'expense').reduce((acc, t) => acc + getNetAmount(t), 0);
@@ -1893,7 +1888,6 @@
       showToast('已刪除紀錄並復原帳戶餘額');
     }
 
-    // ==================== 報銷功能 ====================
     function openReimburseModal(txId) {
       const tx = state.transactions.find(t => t.id === txId);
       if (!tx || (tx.type || 'expense') !== 'expense') return;
@@ -1969,7 +1963,6 @@
       saveReimbursement();
     }
 
-    // ==================== 每日獨立收支明細框 ====================
     function renderDailyTransactions() {
       const list = getMonthTransactions(viewYear, viewMonth);
       document.getElementById('txCountLabel').textContent = `${list.length} 筆`;
@@ -2081,7 +2074,6 @@
       }).join('');
     }
 
-    // ==================== 分頁 2：帳戶、一鍵存錢、財產趨勢與轉帳 ====================
     function renderAccountsPage() {
       document.getElementById('totalAssetDisplay').textContent = `$${getTotalAssets().toLocaleString()}`;
       const allBanks = getHierarchicalBankAccounts();
@@ -2259,7 +2251,6 @@
       showToast(`✨ 已完成全部存錢，共 ${executableRules.length} 筆（$${totalAmt.toLocaleString()}）！`);
     }
 
-    // ==================== 財產趨勢圖（含自訂區間） ====================
     function setTrendRange(range, btnEl) {
       trendRange = range;
       document.querySelectorAll('#trendRangePills .range-pill').forEach(b => b.classList.remove('active'));
@@ -2557,7 +2548,6 @@
       `).join('');
     }
 
-    // ==================== 信用卡帳單：情境一（差額補扣）、情境二（同帳戶同繳費日合併加總）、情境三（跨月未繳不隱藏） ====================
     function renderCreditBills() {
       const container = document.getElementById('creditBillList');
       const todayStr = getTodayStr();
@@ -2579,7 +2569,6 @@
 
       const cutoff = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
 
-      // 情境三：只要尚未全額繳清（包含未繳或尚有差額未扣），無論月份都保留顯示；已全額繳清且早於本月 1 日才收合
       const bills = Object.values(billMap)
         .filter(b => {
           const paidInfo = state.paidBills[b.key];
@@ -2594,7 +2583,6 @@
         return;
       }
 
-      // 情境二：同一個扣款帳戶在同一個繳費日有多張卡時，顯示合併預計扣款總額提示
       const mergedGroups = {};
       bills.forEach(b => {
         if (!b.linkedAccountId) return;
@@ -2645,7 +2633,6 @@
 
           actionsHtml = `<button class="mini-btn" onclick="payCreditBill('${escapeAttr(b.key)}', '${escapeAttr(b.linkedAccountId)}', ${b.total}, '${escapeAttr(b.methodName)}')">從${escapeHtml(b.linkedAccountName)}扣款繳清</button>`;
         } else if (diff > 0) {
-          // 情境一：已繳清後又補記消費，顯示尚有差額並提供補扣差額按鈕
           statusHtml = `<span class="status-billed">已繳 $${paidAmt.toLocaleString()}・尚有差額 $${diff.toLocaleString()}</span>`;
           actionsHtml = `
             <button class="mini-btn" onclick="payCreditBill('${escapeAttr(b.key)}', '${escapeAttr(b.linkedAccountId)}', ${diff}, '${escapeAttr(b.methodName)}')">補扣差額 $${diff.toLocaleString()}</button>
@@ -2753,9 +2740,15 @@
     // ==================== 分頁 3：統計 ====================
     function setStatsPieMode(mode) {
       statsPieMode = mode;
+      selectedPieCategory = null;
       document.getElementById('statsPieExpBtn').className = `range-pill ${mode === 'expense' ? 'active' : ''}`;
       document.getElementById('statsPieIncBtn').className = `range-pill ${mode === 'income' ? 'active' : ''}`;
       document.getElementById('pieChartTitle').textContent = mode === 'income' ? '📊 本月收入來源佔比' : '📊 本月支出佔比';
+      renderStatsPage();
+    }
+
+    function selectPieCategory(catName) {
+      selectedPieCategory = (selectedPieCategory === catName) ? null : catName;
       renderStatsPage();
     }
 
@@ -2768,6 +2761,7 @@
 
     function renderDonutChart(txs) {
       const canvas = document.getElementById('pieCanvas');
+      const detailEl = document.getElementById('pieCategoryDetail');
       const dpr = window.devicePixelRatio || 1;
       const size = 220;
       canvas.width = size * dpr; canvas.height = size * dpr;
@@ -2775,20 +2769,26 @@
       const ctx = canvas.getContext('2d');
       ctx.scale(dpr, dpr);
       ctx.clearRect(0, 0, size, size);
+      pieChartSlices = [];
 
       const map = {};
       txs.forEach(t => {
         const key = t.categoryName || '其他';
         if (!map[key]) {
           const catObj = state.categories.find(c => c.name === key && (c.type || 'expense') === statsPieMode);
-          map[key] = { name: key, icon: t.categoryIcon || '📌', color: catObj?.color || '#64748b', total: 0 };
+          map[key] = { name: key, icon: t.categoryIcon || '📌', color: catObj?.color || '#64748b', total: 0, count: 0 };
         }
         map[key].total += getNetAmount(t);
+        map[key].count += 1;
       });
 
       const items = Object.values(map).filter(x => x.total > 0).sort((a, b) => b.total - a.total);
       const grandTotal = items.reduce((s, x) => s + x.total, 0);
       const cx = size / 2, cy = size / 2, r = 86, innerR = 52;
+
+      if (selectedPieCategory && !items.some(it => it.name === selectedPieCategory)) {
+        selectedPieCategory = null;
+      }
 
       if (grandTotal === 0) {
         ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -2797,33 +2797,126 @@
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText('本月無資料', cx, cy);
         document.getElementById('pieLegend').innerHTML = '';
+        if (detailEl) { detailEl.style.display = 'none'; detailEl.innerHTML = ''; }
         return;
       }
 
       let startAngle = -Math.PI / 2;
       items.forEach(item => {
         const slice = (item.total / grandTotal) * Math.PI * 2;
-        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, startAngle, startAngle + slice);
-        ctx.closePath(); ctx.fillStyle = item.color; ctx.fill();
-        startAngle += slice;
+        const endAngle = startAngle + slice;
+        const isSelected = selectedPieCategory === item.name;
+        const drawR = isSelected ? r + 4 : r;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, drawR, startAngle, endAngle);
+        ctx.closePath();
+        ctx.fillStyle = item.color;
+        ctx.globalAlpha = (selectedPieCategory && !isSelected) ? 0.45 : 1;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        pieChartSlices.push({
+          name: item.name,
+          startAngle,
+          endAngle,
+          innerR,
+          outerR: drawR + 6
+        });
+
+        startAngle = endAngle;
       });
 
       ctx.beginPath(); ctx.arc(cx, cy, innerR, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
+      const activeItem = items.find(it => it.name === selectedPieCategory);
       ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--text').trim() || '#1e2433';
-      ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(`$${grandTotal.toLocaleString()}`, cx, cy);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (activeItem) {
+        ctx.font = 'bold 12px sans-serif';
+        ctx.fillText(activeItem.name, cx, cy - 9);
+        ctx.font = 'bold 14px sans-serif';
+        ctx.fillText(`$${activeItem.total.toLocaleString()}`, cx, cy + 9);
+      } else {
+        ctx.font = 'bold 15px sans-serif';
+        ctx.fillText(`$${grandTotal.toLocaleString()}`, cx, cy);
+      }
 
       document.getElementById('pieLegend').innerHTML = items.map(it => {
         const pct = ((it.total / grandTotal) * 100).toFixed(1);
+        const isActive = selectedPieCategory === it.name;
         return `
-          <div class="legend-row">
-            <span><span class="legend-dot" style="background:${it.color}"></span>${it.icon} ${escapeHtml(it.name)}</span>
+          <div class="legend-row clickable ${isActive ? 'active-cat' : ''}" onclick="selectPieCategory('${escapeAttr(it.name)}')">
+            <span><span class="legend-dot" style="background:${it.color}"></span>${it.icon} ${escapeHtml(it.name)} <span style="font-size:11.5px; color:var(--muted);">(${it.count}筆)</span></span>
             <span><strong>$${it.total.toLocaleString()}</strong> <span style="color:var(--muted);">(${pct}%)</span></span>
           </div>
         `;
       }).join('');
+
+      renderSelectedPieCategoryDetail(txs, activeItem);
     }
 
+    function renderSelectedPieCategoryDetail(txs, activeItem) {
+      const detailEl = document.getElementById('pieCategoryDetail');
+      if (!detailEl) return;
+      if (!activeItem) {
+        detailEl.style.display = 'none';
+        detailEl.innerHTML = '';
+        return;
+      }
+
+      const catTxs = txs
+        .filter(t => (t.categoryName || '其他') === activeItem.name && getNetAmount(t) > 0)
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      const avgAmt = catTxs.length ? Math.round(activeItem.total / catTxs.length) : 0;
+      const isIncome = statsPieMode === 'income';
+
+      detailEl.style.display = 'block';
+      detailEl.innerHTML = `
+        <div class="cat-detail-header">
+          <span>${activeItem.icon} ${escapeHtml(activeItem.name)} 本月明細</span>
+          <button type="button" class="budget-edit-btn" onclick="selectPieCategory('${escapeAttr(activeItem.name)}')">收合</button>
+        </div>
+        <div class="cat-detail-sub">共 ${catTxs.length} 筆・合計 $${activeItem.total.toLocaleString()}・平均 $${avgAmt.toLocaleString()}/筆</div>
+        ${catTxs.map(t => {
+          const net = getNetAmount(t);
+          const label = t.note ? escapeHtml(t.note) : escapeHtml(t.categoryName);
+          const subInfo = isIncome
+            ? `${t.date.replace(/-/g, '/')} · ${escapeHtml(t.linkedAccountName || '收入')}`
+            : `${t.date.replace(/-/g, '/')} · ${escapeHtml(t.methodName || '')}`;
+          return `
+            <div class="tx-item" style="background:var(--card); padding:8px 10px; margin-bottom:6px; border-bottom:none;">
+              <div class="tx-info">
+                <div class="tx-title" style="font-size:13.5px;">${label}</div>
+                <div class="tx-meta">${subInfo}</div>
+              </div>
+              <div class="tx-amount ${isIncome ? 'is-income' : ''}">${isIncome ? '+' : ''}$${net.toLocaleString()}</div>
+            </div>
+          `;
+        }).join('')}
+      `;
+    }
+
+    document.getElementById('pieCanvas').addEventListener('click', function(e) {
+      if (!pieChartSlices.length) return;
+      const rect = this.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const cx = rect.width / 2;
+      const cy = rect.height / 2;
+      const dx = x - cx;
+      const dy = y - cy;
+      const dist = Math.hypot(dx, dy);
+
+      let angle = Math.atan2(dy, dx);
+      if (angle < -Math.PI / 2) angle += Math.PI * 2;
+
+      const hit = pieChartSlices.find(s =>
+        dist >= s.innerR && dist <= s.outerR && angle >= s.startAngle && angle <= s.endAngle
+      );
+      if (hit) selectPieCategory(hit.name);
+    });
 
     // ==================== 分頁 4：管理選單與子頁面 ====================
     const SUBVIEW_TITLES = {
@@ -2981,7 +3074,6 @@
       `).join('');
     }
 
-    // ---- 存錢規則 CRUD ----
     function startEditSavingsRule(id) {
       const r = (state.savingsPlan || []).find(x => x.id === id);
       if (!r) return;
@@ -3036,7 +3128,6 @@
       saveState(); renderAll(); showToast('已刪除存錢項目');
     }
 
-    // ---- 資金帳戶 CRUD ----
     function startEditBank(id) {
       const b = getBankById(id);
       if (!b) return;
@@ -3097,7 +3188,6 @@
       saveState(); renderAll(); showToast('已刪除帳戶');
     }
 
-    // ---- 扣款方式 / 卡片管理 CRUD ----
     function toggleCreditFields() {
       const isCredit = document.getElementById('newMethodType').value === 'credit';
       document.getElementById('creditDateFields').style.display = isCredit ? 'grid' : 'none';
@@ -3173,7 +3263,6 @@
       saveState(); renderAll(); showToast('已刪除支付方式');
     }
 
-    // ---- 常用快記 CRUD ----
     function startEditPreset(id) {
       const p = state.presets.find(x => x.id === id);
       if (!p) return;
@@ -3222,7 +3311,6 @@
       saveState(); renderAll(); showToast('已刪除快記按鈕');
     }
 
-    // ---- 收支分類 CRUD ----
     function startEditCategory(id) {
       const c = state.categories.find(x => x.id === id);
       if (!c) return;
@@ -3277,7 +3365,6 @@
       saveState(); renderAll(); showToast('已刪除分類');
     }
 
-    // ==================== 匯出與還原 ====================
     function exportCSV() {
       const header = ['日期', '收支類型', '分類', '方式 / 來源', '連結 / 入帳帳戶', '預計結帳日', '預計繳費日', '原始金額', '報銷金額', '實付 / 入帳淨額', '報銷入帳帳戶', '備註'];
       const rows = state.transactions.map(t => {
@@ -3316,6 +3403,7 @@
           if (!state.categories.some(c => c.type === 'income')) state.categories.push(...JSON.parse(JSON.stringify(DEFAULT_INCOME_CATEGORIES)));
           state.savingsPlan = state.savingsPlan.map(r => ({ ...r, sourceAccountId: r.sourceAccountId || data.savingsSourceId || 'EXTERNAL_SALARY' }));
           state.transactions = state.transactions.map(t => ({ ...t, type: t.type || 'expense', reimbursedAmount: Number(t.reimbursedAmount) || 0, reimburseAccountId: t.reimburseAccountId || null }));
+          selectedPieCategory = null;
           closeRecordSubView();
           closeAccountsSubView();
           applyTheme(state.themeId || 'indigo');
@@ -3344,7 +3432,7 @@
       document.getElementById('page-' + tabName).classList.add('active');
       if (btnEl) btnEl.classList.add('active');
       if (tabName === 'record') closeRecordSubView();
-      if (tabName === 'stats') renderStatsPage();
+      if (tabName === 'stats') { selectedPieCategory = null; renderStatsPage(); }
       if (tabName === 'accounts') { closeAccountsSubView(); renderAccountsPage(); }
       if (tabName === 'manage') closeManageSubView();
     }
