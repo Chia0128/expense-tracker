@@ -946,6 +946,18 @@
         }
       },
       {
+        id: 'christmas_pine', name: '森林松霧', swatches: ['#2d6a4f', '#d97706', '#f4f7f5'],
+        vars: {
+          '--primary': '#40916c', '--primary-dark': '#1b4332', '--primary-light': '#e8f3ee',
+          '--bg': '#f4f7f5', '--card': '#ffffff', '--text': '#1b2e25', '--muted': '#647a6f',
+          '--border': '#d8e6df', '--success': '#2d6a4f', '--warning': '#d97706', '--danger': '#be123c',
+          '--radius': '18px', '--on-primary': '#ffffff',
+          '--header-bg': 'linear-gradient(135deg, #1b4332 0%, #2d6a4f 75%, #b45309 100%)',
+          '--btn-bg': 'linear-gradient(135deg, #2d6a4f 0%, #40916c 100%)',
+          '--chart-line': '#2d6a4f', '--chart-fill-top': 'rgba(45,106,79,0.22)', '--chart-fill-bottom': 'rgba(45,106,79,0.01)'
+        }
+      },
+      {
         id: 'sky_blue', name: '晴空冰藍', swatches: ['#7dd3fc', '#0284c7', '#f5faff'],
         vars: {
           '--primary': '#7dd3fc', '--primary-dark': '#0284c7', '--primary-light': '#f0f9ff',
@@ -979,18 +991,6 @@
           '--header-bg': 'linear-gradient(135deg, #a78bfa 0%, #ddd6fe 100%)',
           '--btn-bg': 'linear-gradient(135deg, #8b5cf6 0%, #c4b5fd 100%)',
           '--chart-line': '#8b5cf6', '--chart-fill-top': 'rgba(139,92,246,0.22)', '--chart-fill-bottom': 'rgba(221,214,254,0.02)'
-        }
-      },
-      {
-        id: 'christmas_pine', name: '森林松霧', swatches: ['#2d6a4f', '#d97706', '#f4f7f5'],
-        vars: {
-          '--primary': '#40916c', '--primary-dark': '#1b4332', '--primary-light': '#e8f3ee',
-          '--bg': '#f4f7f5', '--card': '#ffffff', '--text': '#1b2e25', '--muted': '#647a6f',
-          '--border': '#d8e6df', '--success': '#2d6a4f', '--warning': '#d97706', '--danger': '#be123c',
-          '--radius': '18px', '--on-primary': '#ffffff',
-          '--header-bg': 'linear-gradient(135deg, #1b4332 0%, #2d6a4f 75%, #b45309 100%)',
-          '--btn-bg': 'linear-gradient(135deg, #2d6a4f 0%, #40916c 100%)',
-          '--chart-line': '#2d6a4f', '--chart-fill-top': 'rgba(45,106,79,0.22)', '--chart-fill-bottom': 'rgba(45,106,79,0.01)'
         }
       },
       {
@@ -1032,15 +1032,10 @@
       budgets: {},
       bankAccounts: [
         { id: 'ba_cash', name: '現金錢包', balance: 2000, parentId: null },
-        { id: 'ba_ctbc', name: '中信帳戶', balance: 15000, parentId: null },
-        { id: 'ba_taishin', name: '台新 Richart 帳戶', balance: 20000, parentId: null },
-        { id: 'ba_huanan', name: '華南 SnY 帳戶', balance: 10000, parentId: null }
+        { id: 'ba_ctbc', name: '中國信託', balance: 15000, parentId: null }
       ],
       paymentMethods: [
         { id: 'pm_ctbc_lp', name: '中信 LINE Pay', type: 'credit', linkedAccountId: 'ba_ctbc', statementDay: 15, dueDay: 3 },
-        { id: 'pm_ctbc_uni', name: '中信 uniopen', type: 'credit', linkedAccountId: 'ba_ctbc', statementDay: 15, dueDay: 3 },
-        { id: 'pm_ts_rc', name: '台新 Richart 卡', type: 'credit', linkedAccountId: 'ba_taishin', statementDay: 20, dueDay: 5 },
-        { id: 'pm_hn_sny', name: '華南 SnY 簽帳', type: 'debit', linkedAccountId: 'ba_huanan', statementDay: null, dueDay: null },
         { id: 'pm_cash', name: '現金', type: 'debit', linkedAccountId: 'ba_cash', statementDay: null, dueDay: null }
       ],
       categories: [
@@ -1059,8 +1054,7 @@
         { id: 'p_4', name: '飲料', amount: 50, categoryId: 'cat_food', methodId: 'pm_ts_rc' }
       ],
       savingsPlan: [
-        { id: 'sp_1', sourceAccountId: 'EXTERNAL_SALARY', targetAccountId: 'ba_taishin', amount: 5000, note: '發薪定期儲蓄' },
-        { id: 'sp_2', sourceAccountId: 'EXTERNAL_SALARY', targetAccountId: 'ba_huanan', amount: 3000, note: '預備金存入' }
+        { id: 'sp_1', sourceAccountId: 'EXTERNAL_SALARY', targetAccountId: 'ba_taishin', amount: 5000, note: '發薪定期儲蓄' }
       ],
       transactions: [],
       transfers: [],
