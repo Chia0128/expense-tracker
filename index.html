@@ -158,6 +158,22 @@
     .bank-linked { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
     .bank-group-total { display: inline-block; margin-top: 4px; font-size: 11px; font-weight: 700; color: var(--primary-dark); background: var(--card); border: 1px solid var(--border); padding: 1px 7px; border-radius: 6px; }
     .bank-balance { font-size: 17px; font-weight: 800; color: var(--text); text-align: right; }
+    .bank-card { display: flex; flex-direction: column; }
+    .sub-bank-card { display: flex; flex-direction: column; }
+    .bank-card-top { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+    .goal-toggle-btn { border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; cursor: pointer; }
+    .goal-toggle-btn.active { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+    .bank-goal-box { margin-top: 9px; padding-top: 8px; border-top: 1px dashed var(--border); width: 100%; }
+    .bank-goal-row { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--muted); margin-bottom: 5px; gap: 6px; flex-wrap: wrap; }
+    .bank-goal-pct { font-weight: 800; color: var(--primary-dark); flex-shrink: 0; }
+    .bank-goal-pct.done { color: #059669; }
+    .bank-goal-track { height: 6px; background: var(--border); border-radius: 999px; overflow: hidden; }
+    .bank-goal-fill { height: 100%; background: var(--primary-dark); border-radius: 999px; transition: width 0.3s; }
+    .bank-goal-fill.done { background: var(--success); }
+    .goal-manage-item { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; background: var(--primary-light); border-radius: calc(var(--radius) - 6px); margin-bottom: 8px; border: 1px solid var(--border); }
+    .goal-manage-item.sub-goal-item { margin-left: 16px; background: var(--card); border-left: 3px solid var(--primary); }
+    .goal-input-row { display: flex; align-items: center; gap: 6px; }
+    .goal-input-row input[type="number"] { padding: 7px 10px; font-size: 14px; flex: 1; }
 
     .filter-pills-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; margin-bottom: 10px; }
     .filter-pills-scroll::-webkit-scrollbar { display: none; }
@@ -487,7 +503,7 @@
         <div class="section-card">
           <div class="section-title">
             <span>🏦 帳戶與子帳戶總覽</span>
-            <span style="font-size:12px; color:var(--muted); font-weight:400;">點擊帳戶看過去明細</span>
+            <button type="button" id="toggleAccountGoalsBtn" class="goal-toggle-btn" onclick="toggleShowAccountGoals()">顯示目標：關</button>
           </div>
           <div id="bankAccountOverviewList"></div>
         </div>
@@ -640,6 +656,20 @@
           </div>
           <div class="menu-item-right">
             <span id="menuSavingsBadge" class="menu-item-badge">2 項</span>
+            <span class="menu-chevron">›</span>
+          </div>
+        </button>
+
+        <button type="button" class="settings-menu-item" onclick="openManageSubView('goals')">
+          <div class="menu-item-left">
+            <div class="menu-item-icon">🎯</div>
+            <div>
+              <div class="menu-item-title">帳戶存款目標</div>
+              <div class="menu-item-desc">設定各帳戶與子帳戶的預期存款金額</div>
+            </div>
+          </div>
+          <div class="menu-item-right">
+            <span id="menuGoalsBadge" class="menu-item-badge">0 個</span>
             <span class="menu-chevron">›</span>
           </div>
         </button>
@@ -1104,7 +1134,8 @@
         if (!Array.isArray(merged.savingsPlan)) merged.savingsPlan = JSON.parse(JSON.stringify(defaultState.savingsPlan));
         if (!merged.themeId) merged.themeId = 'indigo';
         if (parsed.budget !== undefined && parsed.defaultBudget === undefined) merged.defaultBudget = Number(parsed.budget) || 15000;
-        merged.bankAccounts = merged.bankAccounts.map(b => ({ ...b, parentId: b.parentId || null }));
+        merged.showAccountGoals = Boolean(merged.showAccountGoals);
+        merged.bankAccounts = merged.bankAccounts.map(b => ({ ...b, parentId: b.parentId || null, goal: Math.max(0, Number(b.goal) || 0) }));
         merged.categories = merged.categories.map(c => ({ ...c, type: c.type || 'expense' }));
         if (!merged.categories.some(c => c.type === 'income')) merged.categories.push(...JSON.parse(JSON.stringify(DEFAULT_INCOME_CATEGORIES)));
         merged.savingsPlan = merged.savingsPlan.map(r => ({ ...r, sourceAccountId: r.sourceAccountId || parsed.savingsSourceId || 'EXTERNAL_SALARY' }));
@@ -2154,9 +2185,59 @@ let dailySearchQuery = '';
       }).join('');
     }
 
+function toggleShowAccountGoals() {
+      state.showAccountGoals = !state.showAccountGoals;
+      saveState();
+      renderAccountsPage();
+      showToast(state.showAccountGoals ? '已開啟顯示存款目標' : '已隱藏存款目標');
+    }
+
+    function buildAccountGoalHtml(bank) {
+      if (!state.showAccountGoals) return '';
+      const goal = Number(bank.goal) || 0;
+      if (goal <= 0) return '';
+      const bal = Number(bank.balance) || 0;
+      const pct = Math.min(100, Math.max(0, Math.round((bal / goal) * 100)));
+      const remain = goal - bal;
+      const isDone = remain <= 0;
+      const textHtml = isDone
+        ? (remain < 0
+            ? `<span style="color:#059669; font-weight:700;">✅ 已達標（目標 $${goal.toLocaleString()}・超額 +$${Math.abs(remain).toLocaleString()}）</span>`
+            : `<span style="color:#059669; font-weight:700;">✅ 已達標（目標 $${goal.toLocaleString()}）</span>`)
+        : `<span>目標 $${goal.toLocaleString()}・已存 $${bal.toLocaleString()}・還差 <strong style="color:var(--primary-dark);">$${remain.toLocaleString()}</strong></span>`;
+      return `
+        <div class="bank-goal-box">
+          <div class="bank-goal-row">
+            ${textHtml}
+            <span class="bank-goal-pct ${isDone ? 'done' : ''}">${pct}%</span>
+          </div>
+          <div class="bank-goal-track">
+            <div class="bank-goal-fill ${isDone ? 'done' : ''}" style="width:${pct}%;"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveAccountGoal(bankId) {
+      const bank = getBankById(bankId);
+      const input = document.getElementById('goalInput_' + bankId);
+      if (!bank || !input) return;
+      const val = Math.max(0, Math.round(Number(input.value) || 0));
+      bank.goal = val;
+      saveState();
+      renderAll();
+      showToast(val > 0 ? `已設定「${bank.name}」存款目標 $${val.toLocaleString()}` : `已清除「${bank.name}」存款目標`);
+    }
+
     function renderAccountsPage() {
       document.getElementById('totalAssetDisplay').textContent = `$${getTotalAssets().toLocaleString()}`;
       const allBanks = getHierarchicalBankAccounts();
+
+      const toggleBtn = document.getElementById('toggleAccountGoalsBtn');
+      if (toggleBtn) {
+        toggleBtn.textContent = state.showAccountGoals ? '顯示目標：開' : '顯示目標：關';
+        toggleBtn.classList.toggle('active', Boolean(state.showAccountGoals));
+      }
 
       const validRules = (state.savingsPlan || []).filter(r => getBankById(r.targetAccountId) && Number(r.amount) > 0);
       const previewContainer = document.getElementById('savingsPlanPreviewList');
@@ -2208,14 +2289,17 @@ let dailySearchQuery = '';
               const cSub = cLinked.length ? `連結：${cLinked.join('、')}` : '子帳戶';
               return `
                 <div class="sub-bank-card" onclick="openAccountDetail('${c.id}')">
-                  <div style="min-width:0; padding-right:8px;">
-                    <div class="sub-bank-name">↳ ${escapeHtml(c.name)} <span style="font-size:11px; color:var(--muted); font-weight:600;">›</span></div>
-                    <div class="bank-linked">${escapeHtml(cSub)}</div>
+                  <div class="bank-card-top">
+                    <div style="min-width:0; padding-right:8px;">
+                      <div class="sub-bank-name">↳ ${escapeHtml(c.name)} <span style="font-size:11px; color:var(--muted); font-weight:600;">›</span></div>
+                      <div class="bank-linked">${escapeHtml(cSub)}</div>
+                    </div>
+                    <div style="text-align:right; flex-shrink:0;">
+                      <div style="font-size:15px; font-weight:800;">$${Number(c.balance).toLocaleString()}</div>
+                      <button class="mini-btn" style="margin-top:4px;" onclick="event.stopPropagation(); editAccountBalance('${c.id}')">修改餘額</button>
+                    </div>
                   </div>
-                  <div style="text-align:right; flex-shrink:0;">
-                    <div style="font-size:15px; font-weight:800;">$${Number(c.balance).toLocaleString()}</div>
-                    <button class="mini-btn" style="margin-top:4px;" onclick="event.stopPropagation(); editAccountBalance('${c.id}')">修改餘額</button>
-                  </div>
+                  ${buildAccountGoalHtml(c)}
                 </div>
               `;
             }).join('')}
@@ -2225,15 +2309,18 @@ let dailySearchQuery = '';
         return `
           <div class="bank-group">
             <div class="bank-card" onclick="openAccountDetail('${parent.id}')">
-              <div style="min-width:0; padding-right:8px;">
-                <div class="bank-name">${escapeHtml(parent.name)} <span style="font-size:12px; color:var(--muted); font-weight:600;">›</span></div>
-                <div class="bank-linked">${escapeHtml(linkedStr)}</div>
-                ${groupBadge}
+              <div class="bank-card-top">
+                <div style="min-width:0; padding-right:8px;">
+                  <div class="bank-name">${escapeHtml(parent.name)} <span style="font-size:12px; color:var(--muted); font-weight:600;">›</span></div>
+                  <div class="bank-linked">${escapeHtml(linkedStr)}</div>
+                  ${groupBadge}
+                </div>
+                <div style="text-align:right; flex-shrink:0;">
+                  <div class="bank-balance">$${Number(parent.balance).toLocaleString()}</div>
+                  <button class="mini-btn" style="margin-top:5px;" onclick="event.stopPropagation(); editAccountBalance('${parent.id}')">修改餘額</button>
+                </div>
               </div>
-              <div style="text-align:right; flex-shrink:0;">
-                <div class="bank-balance">$${Number(parent.balance).toLocaleString()}</div>
-                <button class="mini-btn" style="margin-top:5px;" onclick="event.stopPropagation(); editAccountBalance('${parent.id}')">修改餘額</button>
-              </div>
+              ${buildAccountGoalHtml(parent)}
             </div>
             ${childrenHtml}
           </div>
@@ -3001,8 +3088,8 @@ let dailySearchQuery = '';
 
     // ==================== 分頁 4：管理選單與子頁面 ====================
     const SUBVIEW_TITLES = {
-      themes: '🎨 主題顏色', savings: '💰 設定一鍵存錢', banks: '🏦 資金帳戶與子帳戶',
-      methods: '💳 扣款方式 / 卡片管理', presets: '⚡ 常用快記按鈕', categories: '🏷️ 設定交易類別', backup: '💾 本機資料備份與還原'
+      banks: '🏦 資金帳戶與子帳戶', goals: '🎯 帳戶存款目標', methods: '💳 扣款方式 / 卡片管理', 
+      savings: '💰 設定一鍵存錢', presets: '⚡ 常用快記按鈕', categories: '🏷️ 設定交易類別', themes: '🎨 主題顏色', backup: '💾 本機資料備份與還原'
     };
 
     function openManageSubView(key) {
@@ -3052,6 +3139,29 @@ let dailySearchQuery = '';
           <span class="theme-swatches">${t.swatches.map(hex => `<span class="swatch-dot" style="background:${hex};"></span>`).join('')}</span>
         </button>
       `).join('');
+
+      const goalCount = state.bankAccounts.filter(b => Number(b.goal) > 0).length;
+      document.getElementById('menuGoalsBadge').textContent = `${goalCount} 個`;
+      document.getElementById('manageGoalsList').innerHTML = allBanks.map(b => {
+        const isSub = Boolean(b.parentId);
+        const goalVal = Number(b.goal) || 0;
+        const remain = Math.max(0, goalVal - Number(b.balance || 0));
+        const statusText = goalVal > 0
+          ? (remain === 0 ? `已達標（餘額 $${Number(b.balance).toLocaleString()}）` : `餘額 $${Number(b.balance).toLocaleString()}・還差 $${remain.toLocaleString()}`)
+          : `目前餘額 $${Number(b.balance).toLocaleString()}・尚未設定目標`;
+        return `
+          <div class="goal-manage-item ${isSub ? 'sub-goal-item' : ''}">
+            <div>
+              <div style="font-weight:700;">${isSub ? '↳ ' : ''}${escapeHtml(b.name)}</div>
+              <div style="font-size:12px; color:var(--muted); margin-top:2px;">${statusText}</div>
+            </div>
+            <div class="goal-input-row">
+              <input type="number" id="goalInput_${b.id}" inputmode="numeric" value="${goalVal > 0 ? goalVal : ''}" placeholder="預期存款金額 ($)" />
+              <button type="button" class="mini-btn" style="padding:7px 12px;" onclick="saveAccountGoal('${b.id}')">儲存</button>
+            </div>
+          </div>
+        `;
+      }).join('');
 
       const allBanks = getHierarchicalBankAccounts();
 
