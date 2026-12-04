@@ -784,7 +784,17 @@
           </div>
         </div>
       </div>
-
+      
+      <div id="subview-goals" class="manage-subview">
+        <div class="section-card" style="margin-top:0;">
+          <div class="section-title">
+            <span>🎯 帳戶存款目標</span>
+            <span style="font-size:11.5px; color:var(--muted); font-weight:400;">填 0 或留空代表不設目標</span>
+          </div>
+          <div id="manageGoalsList"></div>
+        </div>
+      </div>
+      
       <div id="subview-banks" class="manage-subview">
         <div class="section-card" style="margin-top:0;">
           <div class="section-title"><span>🏦 資金帳戶與子帳戶管理</span></div>
@@ -3139,6 +3149,8 @@ function toggleShowAccountGoals() {
           <span class="theme-swatches">${t.swatches.map(hex => `<span class="swatch-dot" style="background:${hex};"></span>`).join('')}</span>
         </button>
       `).join('');
+      
+      const allBanks = getHierarchicalBankAccounts();
 
       const goalCount = state.bankAccounts.filter(b => Number(b.goal) > 0).length;
       document.getElementById('menuGoalsBadge').textContent = `${goalCount} 個`;
@@ -3162,8 +3174,6 @@ function toggleShowAccountGoals() {
           </div>
         `;
       }).join('');
-
-      const allBanks = getHierarchicalBankAccounts();
 
       document.getElementById('manageSavingsList').innerHTML = (state.savingsPlan || []).map(r => {
         const srcLabel = getSavingsSourceLabel(r.sourceAccountId);
