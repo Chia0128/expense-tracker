@@ -33,7 +33,7 @@
       --chart-fill-bottom: rgba(59, 76, 202, 0.01);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 100px; transition: background 0.25s, color 0.25s; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 108px; transition: background 0.25s, color 0.25s; }
     .header { background: var(--header-bg); color: #fff; padding: 18px 18px 54px; border-bottom-left-radius: 24px; border-bottom-right-radius: 24px; }
     .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .header-title { font-size: 20px; font-weight: 700; letter-spacing: 0.5px; }
@@ -253,10 +253,10 @@
     .btn-cancel { padding: 10px 14px; border: 1.5px solid var(--border); background: var(--card); color: var(--muted); border-radius: calc(var(--radius) - 6px); font-size: 14px; font-weight: 700; cursor: pointer; }
     .btn-outline-full { width: 100%; padding: 12px; border: 1.5px solid var(--primary-dark); background: var(--card); color: var(--primary-dark); border-radius: calc(var(--radius) - 4px); font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 10px; }
 
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 0 12px; z-index: 50; }
-    .nav-btn { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--muted); font-size: 11.5px; font-weight: 600; cursor: pointer; width: 25%; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 12px 0 calc(16px + env(safe-area-inset-bottom)); z-index: 50; }
+    .nav-btn { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer; width: 25%; padding: 4px 0; }
     .nav-btn.active { color: var(--primary-dark); font-weight: 800; }
-    .nav-icon { font-size: 19px; }
+    .nav-icon { font-size: 22px; }
 
     .tab-page { display: none; }
     .tab-page.active { display: block; }
@@ -886,13 +886,14 @@
         </div>
       </div>
 
-      <div class="section-card" style="margin-top:0; margin-bottom:12px;">
+      <div id="subview-backup" class="manage-subview">
+        <div class="section-card" style="margin-top:0; margin-bottom:12px;">
           <div class="section-title">
             <span>☁️ Google 試算表雲端備份</span>
             <span id="cloudSyncStatus" style="font-size:11.5px; color:var(--muted); font-weight:600;">未設定</span>
           </div>
           <p style="font-size:12px; color:var(--muted); margin-top:0;">
-            設定後，每次記帳會自動在背景備份至你的 Google 試算表；換手機或資料遺失時可一鍵還原。
+            設定後，開啟 App 會自動檢查並下載雲端最新資料；每次記帳也會自動在背景備份至你的 Google 試算表。
           </p>
           <div style="margin-bottom:8px;">
             <label class="field-label">Apps Script 網址（/exec 結尾）</label>
@@ -909,8 +910,7 @@
           </div>
         </div>
 
-      <div id="subview-backup" class="manage-subview">
-        <div class="section-card" >
+        <div class="section-card">
           <div class="section-title"><span>💾 本機資料備份與還原</span></div>
           <p style="font-size:12.5px; color:var(--muted); margin-top:0;">
             所有收支帳本、帳戶餘額、主題顏色與存錢設定皆存於本機瀏覽器，完全離線運作。建議定期下載 JSON 備份。
@@ -1202,6 +1202,7 @@
 
     const CLOUD_CFG_KEY = 'offline_expense_cloud_cfg_v1';
     let cloudSyncTimer = null;
+    let lastCloudCheckMs = 0;
 
     function getCloudConfig() {
       try { return JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || 'null'); }
@@ -1228,7 +1229,27 @@
       }
     }
 
-    function saveCloudConfig() {
+    function applyCloudStateData(data) {
+      if (!Array.isArray(data.transactions) || !Array.isArray(data.bankAccounts)) throw new Error('格式不符');
+      state = { ...JSON.parse(JSON.stringify(defaultState)), ...data };
+      if (!state.budgets || typeof state.budgets !== 'object') state.budgets = {};
+      if (!Array.isArray(state.assetHistory)) state.assetHistory = [];
+      if (!Array.isArray(state.savingsPlan)) state.savingsPlan = [];
+      state.showAccountGoals = Boolean(state.showAccountGoals);
+      state.bankAccounts = state.bankAccounts.map(b => ({ ...b, parentId: b.parentId || null, goal: Math.max(0, Number(b.goal) || 0) }));
+      state.categories = state.categories.map(c => ({ ...c, type: c.type || 'expense' }));
+      if (!state.categories.some(c => c.type === 'income')) state.categories.push(...JSON.parse(JSON.stringify(DEFAULT_INCOME_CATEGORIES)));
+      state.savingsPlan = state.savingsPlan.map(r => ({ ...r, sourceAccountId: r.sourceAccountId || data.savingsSourceId || 'EXTERNAL_SALARY' }));
+      state.transactions = state.transactions.map(t => ({ ...t, type: t.type || 'expense', reimbursedAmount: Number(t.reimbursedAmount) || 0, reimburseAccountId: t.reimburseAccountId || null }));
+      selectedPieCategory = null;
+      closeRecordSubView();
+      closeAccountsSubView();
+      applyTheme(state.themeId || 'indigo');
+      saveState(true);
+      renderAll();
+    }
+
+    async function saveCloudConfig() {
       const url = (document.getElementById('cloudSyncUrl')?.value || '').trim();
       const key = (document.getElementById('cloudSyncKey')?.value || '').trim();
       if (!url || !key) {
@@ -1242,9 +1263,15 @@
         return;
       }
       const prev = getCloudConfig() || {};
-      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ ...prev, url, key }));
-      setCloudStatusText('已儲存，準備同步...');
-      backupToCloud(true);
+      const isNewLink = prev.url !== url;
+      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ ...prev, url, key, lastSync: isNewLink ? '' : (prev.lastSync || '') }));
+      setCloudStatusText('已儲存，檢查雲端中...');
+      if (state.transactions.length === 0 && isNewLink) {
+        const pulled = await autoSyncFromCloud(true);
+        if (!pulled) backupToCloud(true);
+      } else {
+        backupToCloud(true);
+      }
     }
 
     function scheduleCloudBackup() {
@@ -1287,6 +1314,42 @@
       }
     }
 
+    async function autoSyncFromCloud(force = false) {
+      const cfg = getCloudConfig();
+      if (!cfg || !cfg.url || !cfg.key || !navigator.onLine) return false;
+      const nowMs = Date.now();
+      if (!force && nowMs - lastCloudCheckMs < 15000) return false;
+      lastCloudCheckMs = nowMs;
+      setCloudStatusText('檢查雲端更新...', false);
+      try {
+        const res = await fetch(`${cfg.url}?key=${encodeURIComponent(cfg.key)}&t=${nowMs}`);
+        const result = await res.json();
+        if (!result.ok) {
+          setCloudStatusText(result.error || '雲端檢查失敗', true);
+          return false;
+        }
+        if (result.empty || !result.data) {
+          setCloudStatusText(cfg.lastSync ? `上次同步 ${cfg.lastSync.slice(5, 16)}` : '雲端尚無資料', false);
+          return false;
+        }
+        const remoteUpdatedAt = String(result.updatedAt || '');
+        if (!remoteUpdatedAt || remoteUpdatedAt === (cfg.lastSync || '')) {
+          setCloudStatusText(`已是最新 ${remoteUpdatedAt.slice(5, 16)}`, false);
+          return false;
+        }
+        const data = JSON.parse(result.data);
+        applyCloudStateData(data);
+        cfg.lastSync = remoteUpdatedAt;
+        localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cfg));
+        setCloudStatusText(`已同步 ${remoteUpdatedAt.slice(5, 16)}`, false);
+        showToast('☁️ 已自動下載雲端最新紀錄！');
+        return true;
+      } catch (e) {
+        setCloudStatusText(cfg.lastSync ? `離線・上次 ${cfg.lastSync.slice(5, 16)}` : '暫時無法連線', true);
+        return false;
+      }
+    }
+
     async function restoreFromCloud() {
       const cfg = getCloudConfig();
       if (!cfg || !cfg.url || !cfg.key) {
@@ -1308,24 +1371,10 @@
           return;
         }
         const data = JSON.parse(result.data);
-        if (!Array.isArray(data.transactions) || !Array.isArray(data.bankAccounts)) throw new Error('格式不符');
-        state = { ...JSON.parse(JSON.stringify(defaultState)), ...data };
-        if (!state.budgets || typeof state.budgets !== 'object') state.budgets = {};
-        if (!Array.isArray(state.assetHistory)) state.assetHistory = [];
-        if (!Array.isArray(state.savingsPlan)) state.savingsPlan = [];
-        state.showAccountGoals = Boolean(state.showAccountGoals);
-        state.bankAccounts = state.bankAccounts.map(b => ({ ...b, parentId: b.parentId || null, goal: Math.max(0, Number(b.goal) || 0) }));
-        state.categories = state.categories.map(c => ({ ...c, type: c.type || 'expense' }));
-        if (!state.categories.some(c => c.type === 'income')) state.categories.push(...JSON.parse(JSON.stringify(DEFAULT_INCOME_CATEGORIES)));
-        state.savingsPlan = state.savingsPlan.map(r => ({ ...r, sourceAccountId: r.sourceAccountId || data.savingsSourceId || 'EXTERNAL_SALARY' }));
-        state.transactions = state.transactions.map(t => ({ ...t, type: t.type || 'expense', reimbursedAmount: Number(t.reimbursedAmount) || 0, reimburseAccountId: t.reimburseAccountId || null }));
-        selectedPieCategory = null;
-        closeRecordSubView();
-        closeAccountsSubView();
-        applyTheme(state.themeId || 'indigo');
-        saveState(true);
-        renderAll();
-        setCloudStatusText(`已還原 ${(result.updatedAt || '').slice(5, 16)}`, false);
+        applyCloudStateData(data);
+        cfg.lastSync = String(result.updatedAt || '');
+        localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cfg));
+        setCloudStatusText(`已還原 ${cfg.lastSync.slice(5, 16)}`, false);
         showToast('☁️ 已從 Google 試算表還原完成！');
       } catch (e) {
         setCloudStatusText('還原失敗', true);
@@ -3815,6 +3864,10 @@ function toggleShowAccountGoals() {
     recordTodayAssetSnapshot();
     loadCloudConfigUI();
     renderAll();
+    autoSyncFromCloud(true);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') autoSyncFromCloud(false);
+    });
   </script>
 </body>
 </html>
