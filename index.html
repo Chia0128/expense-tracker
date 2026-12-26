@@ -886,8 +886,31 @@
         </div>
       </div>
 
+      <div class="section-card" style="margin-top:0; margin-bottom:12px;">
+          <div class="section-title">
+            <span>☁️ Google 試算表雲端備份</span>
+            <span id="cloudSyncStatus" style="font-size:11.5px; color:var(--muted); font-weight:600;">未設定</span>
+          </div>
+          <p style="font-size:12px; color:var(--muted); margin-top:0;">
+            設定後，每次記帳會自動在背景備份至你的 Google 試算表；換手機或資料遺失時可一鍵還原。
+          </p>
+          <div style="margin-bottom:8px;">
+            <label class="field-label">Apps Script 網址（/exec 結尾）</label>
+            <input type="text" id="cloudSyncUrl" placeholder="貼上 https://script.google.com/macros/s/.../exec" />
+          </div>
+          <div style="margin-bottom:10px;">
+            <label class="field-label">同步密碼（需與 Apps Script 內設定相同）</label>
+            <input type="password" id="cloudSyncKey" placeholder="輸入專屬密碼" />
+          </div>
+          <button type="button" class="btn-outline-full" onclick="saveCloudConfig()">💾 儲存雲端連線設定</button>
+          <div class="row-2">
+            <button type="button" class="btn-secondary" onclick="backupToCloud(true)">⬆️ 立即備份</button>
+            <button type="button" class="btn-secondary" onclick="restoreFromCloud()">⬇️ 雲端還原</button>
+          </div>
+        </div>
+
       <div id="subview-backup" class="manage-subview">
-        <div class="section-card" style="margin-top:0;">
+        <div class="section-card" >
           <div class="section-title"><span>💾 本機資料備份與還原</span></div>
           <p style="font-size:12.5px; color:var(--muted); margin-top:0;">
             所有收支帳本、帳戶餘額、主題顏色與存錢設定皆存於本機瀏覽器，完全離線運作。建議定期下載 JSON 備份。
@@ -1177,9 +1200,143 @@
       }
     }
 
-    function saveState() {
+    const CLOUD_CFG_KEY = 'offline_expense_cloud_cfg_v1';
+    let cloudSyncTimer = null;
+
+    function getCloudConfig() {
+      try { return JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || 'null'); }
+      catch (e) { return null; }
+    }
+
+    function setCloudStatusText(msg, isErr = false) {
+      const el = document.getElementById('cloudSyncStatus');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.color = isErr ? 'var(--danger)' : 'var(--success)';
+    }
+
+    function loadCloudConfigUI() {
+      const cfg = getCloudConfig();
+      const urlEl = document.getElementById('cloudSyncUrl');
+      const keyEl = document.getElementById('cloudSyncKey');
+      if (cfg && urlEl && keyEl) {
+        urlEl.value = cfg.url || '';
+        keyEl.value = cfg.key || '';
+        if (cfg.url && cfg.key) {
+          setCloudStatusText(cfg.lastSync ? `上次同步 ${cfg.lastSync.slice(5, 16)}` : '已連線');
+        }
+      }
+    }
+
+    function saveCloudConfig() {
+      const url = (document.getElementById('cloudSyncUrl')?.value || '').trim();
+      const key = (document.getElementById('cloudSyncKey')?.value || '').trim();
+      if (!url || !key) {
+        localStorage.removeItem(CLOUD_CFG_KEY);
+        setCloudStatusText('未設定', false);
+        showToast('已清除雲端設定');
+        return;
+      }
+      if (!url.startsWith('https://script.google.com/')) {
+        showToast('網址格式不正確，請貼上 Apps Script 的 /exec 網址');
+        return;
+      }
+      const prev = getCloudConfig() || {};
+      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ ...prev, url, key }));
+      setCloudStatusText('已儲存，準備同步...');
+      backupToCloud(true);
+    }
+
+    function scheduleCloudBackup() {
+      const cfg = getCloudConfig();
+      if (!cfg || !cfg.url || !cfg.key) return;
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(() => backupToCloud(false), 2000);
+    }
+
+    async function backupToCloud(manual = false) {
+      const cfg = getCloudConfig();
+      if (!cfg || !cfg.url || !cfg.key) {
+        if (manual) showToast('請先填寫網址與密碼並儲存設定');
+        return;
+      }
+      if (!navigator.onLine) {
+        if (manual) showToast('目前離線，有網路後將自動同步');
+        return;
+      }
+      setCloudStatusText('同步中...', false);
+      try {
+        const res = await fetch(cfg.url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ key: cfg.key, data: JSON.stringify(state) })
+        });
+        const result = await res.json();
+        if (!result.ok) {
+          setCloudStatusText(result.error || '同步失敗', true);
+          if (manual) showToast('備份失敗：' + (result.error || '請檢查密碼'));
+          return;
+        }
+        cfg.lastSync = result.updatedAt || '';
+        localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cfg));
+        setCloudStatusText(`已同步 ${cfg.lastSync.slice(5, 16)}`, false);
+        if (manual) showToast('☁️ 已成功備份至 Google 試算表！');
+      } catch (e) {
+        setCloudStatusText('連線失敗', true);
+        if (manual) showToast('雲端備份失敗，請確認網路與部署權限');
+      }
+    }
+
+    async function restoreFromCloud() {
+      const cfg = getCloudConfig();
+      if (!cfg || !cfg.url || !cfg.key) {
+        showToast('請先填寫網址與密碼並儲存設定');
+        return;
+      }
+      if (!confirm('確定要從 Google 試算表還原資料嗎？（將會覆蓋目前本機的紀錄）')) return;
+      setCloudStatusText('讀取雲端中...', false);
+      try {
+        const res = await fetch(`${cfg.url}?key=${encodeURIComponent(cfg.key)}&t=${Date.now()}`);
+        const result = await res.json();
+        if (!result.ok) {
+          setCloudStatusText(result.error || '還原失敗', true);
+          showToast('還原失敗：' + (result.error || '請檢查密碼'));
+          return;
+        }
+        if (result.empty || !result.data) {
+          showToast('雲端試算表目前還沒有備份資料');
+          return;
+        }
+        const data = JSON.parse(result.data);
+        if (!Array.isArray(data.transactions) || !Array.isArray(data.bankAccounts)) throw new Error('格式不符');
+        state = { ...JSON.parse(JSON.stringify(defaultState)), ...data };
+        if (!state.budgets || typeof state.budgets !== 'object') state.budgets = {};
+        if (!Array.isArray(state.assetHistory)) state.assetHistory = [];
+        if (!Array.isArray(state.savingsPlan)) state.savingsPlan = [];
+        state.showAccountGoals = Boolean(state.showAccountGoals);
+        state.bankAccounts = state.bankAccounts.map(b => ({ ...b, parentId: b.parentId || null, goal: Math.max(0, Number(b.goal) || 0) }));
+        state.categories = state.categories.map(c => ({ ...c, type: c.type || 'expense' }));
+        if (!state.categories.some(c => c.type === 'income')) state.categories.push(...JSON.parse(JSON.stringify(DEFAULT_INCOME_CATEGORIES)));
+        state.savingsPlan = state.savingsPlan.map(r => ({ ...r, sourceAccountId: r.sourceAccountId || data.savingsSourceId || 'EXTERNAL_SALARY' }));
+        state.transactions = state.transactions.map(t => ({ ...t, type: t.type || 'expense', reimbursedAmount: Number(t.reimbursedAmount) || 0, reimburseAccountId: t.reimburseAccountId || null }));
+        selectedPieCategory = null;
+        closeRecordSubView();
+        closeAccountsSubView();
+        applyTheme(state.themeId || 'indigo');
+        saveState(true);
+        renderAll();
+        setCloudStatusText(`已還原 ${(result.updatedAt || '').slice(5, 16)}`, false);
+        showToast('☁️ 已從 Google 試算表還原完成！');
+      } catch (e) {
+        setCloudStatusText('還原失敗', true);
+        showToast('雲端還原失敗，請確認網路與網址');
+      }
+    }
+
+    function saveState(skipCloud = false) {
       recordTodayAssetSnapshot();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (!skipCloud) scheduleCloudBackup();
     }
 
     function showToast(msg) {
@@ -3656,6 +3813,7 @@ function toggleShowAccountGoals() {
     document.getElementById('transferDateInput').value = todayStr;
     applyTheme(state.themeId || 'indigo');
     recordTodayAssetSnapshot();
+    loadCloudConfigUI();
     renderAll();
   </script>
 </body>
